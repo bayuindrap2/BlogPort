@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Native PHP CRUD  Bayu Dev</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/php-native-crud.css">
+</head>
+<body>
+<div class="blur-a"></div>
+<div class="blur-b"></div>
+
+<nav class="navbar">
+    <a href="../index.html" class="logo">Bayu Dev.</a>
+    <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+<article class="fade-up">
+
+    <a href="../blog.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Blog</a>
+
+    <header class="article-header">
+        <div class="article-meta">
+            <span class="cat-badge">PHP Native</span>
+            <span class="cat-badge red">CRUD</span>
+            <span class="dot">·</span>
+            <span class="article-date">15 May 2026</span>
+            <span class="dot">·</span>
+            <span class="read-time"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>20 menit baca</span>
+        </div>
+        <h1 class="article-title">PHP Native <span>CRUD</span></h1>
+        <p class="article-desc">
+            Rangkuman praktikum Pemrograman Web  dari Login &amp; Authorization, Searching &amp; Sorting,
+            Upload File, Bootstrap Modal &amp; Ajax, hingga Relasi Tabel dan Validasi Input,
+            semua dikerjakan menggunakan PHP Native murni tanpa framework.
+        </p>
+    </header>
+
+    <div class="divider"></div>
+    <div class="article-body">
+
+    <!-- ══════════════════════════════════════════
+         SEC 1  OVERVIEW
+    ══════════════════════════════════════════ -->
+    <div class="section-block" id="sec-1">
+        <h2><span class="sec-num">1</span> Overview Sesi Praktikum</h2>
+        <p>Terdapat 5 sesi praktikum yang dikerjakan secara berurutan. Setiap sesi membangun fitur di atas fitur sebelumnya hingga menjadi sebuah aplikasi data siswa yang lengkap.</p>
+
+        <div class="sessions-wrap">
+            <div class="session-row"><span class="snum">Sesi 17</span><div><div class="stitle">Login &amp; Authorization</div><div class="sdesc">Membuat sistem login dengan session, enkripsi SHA1, dan proteksi halaman.</div></div></div>
+            <div class="session-row"><span class="snum">Sesi 18</span><div><div class="stitle">Searching, Ordering &amp; Sorting</div><div class="sdesc">Fitur pencarian berdasarkan NIS &amp; Nama, sorting kolom tabel ASC/DESC.</div></div></div>
+            <div class="session-row"><span class="snum">Sesi 19</span><div><div class="stitle">Upload File + Default Picture</div><div class="sdesc">Upload foto siswa ke server, menampilkan gambar default bila foto kosong.</div></div></div>
+            <div class="session-row"><span class="snum">Sesi 20</span><div><div class="stitle">Bootstrap Modal &amp; Ajax</div><div class="sdesc">Konfirmasi hapus data dengan modal Bootstrap, proses delete via Ajax + Toastr.</div></div></div>
+            <div class="session-row"><span class="snum">Sesi 21</span><div><div class="stitle">Relasi 2 Tabel &amp; Validasi</div><div class="sdesc">INNER JOIN tabel siswa–kelas, dropdown dinamis, validasi input server-side.</div></div></div>
+        </div>
+
+        <p>Struktur folder proyek yang digunakan sepanjang praktikum:</p>
+        <div class="file-tree">
+<span class="folder">📁 dataSiswaRPL2/</span><br>
+├── <span class="folder">📁 db/</span>  <span class="cm">← koneksi.php</span><br>
+├── <span class="folder">📁 lib/</span>  <span class="cm">← library.php, helper.php</span><br>
+├── <span class="folder">📁 media/</span><br>
+│&nbsp;&nbsp;&nbsp;├── <span class="folder">📁 css/</span><br>
+│&nbsp;&nbsp;&nbsp;├── <span class="folder">📁 js/</span><br>
+│&nbsp;&nbsp;&nbsp;├── <span class="folder">📁 images/</span>  <span class="cm">← hasil upload foto</span><br>
+│&nbsp;&nbsp;&nbsp;└── <span class="folder">📁 plugins/</span>  <span class="cm">← toastr</span><br>
+├── <span class="folder">📁 views/</span>  <span class="cm">← v_index.php, v_tambah.php, v_login.php</span><br>
+├── index.php · tambah.php · edit.php · delete.php · logout.php
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SEC 2  LOGIN
+    ══════════════════════════════════════════ -->
+    <div class="section-block" id="sec-2">
+        <h2><span class="sec-num">2</span> Sesi 17  Login &amp; Authorization</h2>
+        <p>Langkah pertama adalah membuat sistem autentikasi. Tabel <code>t_login</code> menyimpan username, password (SHA1), dan level akses.</p>
+
+        <div class="info-box">
+            <i class="fa-solid fa-database"></i>
+            <p>Password disimpan dalam bentuk hash SHA1  bukan plain text. Saat insert data melalui phpMyAdmin, pilih fungsi <strong>SHA1</strong> pada kolom password.</p>
+        </div>
+
+        <h3>Struktur Tabel t_login</h3>
+        <table class="compare-table">
+            <thead><tr><th>#</th><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td><code>id_login</code></td><td>int(11) AI</td><td>Primary Key</td></tr>
+                <tr><td>2</td><td><code>username</code></td><td>varchar(100)</td><td>Nama pengguna</td></tr>
+                <tr><td>3</td><td><code>password</code></td><td>varchar(100)</td><td>Hash SHA1</td></tr>
+                <tr><td>4</td><td><code>level</code></td><td>tinyint(1)</td><td>Hak akses (1 = admin)</td></tr>
+            </tbody>
+        </table>
+
+        <!-- Materi: login.php -->
+        <h3>login.php  Logika Autentikasi</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP  login.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">include</span> <span class="str">'lib/library.php'</span>;
+<span class="fn">sudahLogin</span>();
+
+<span class="kw">if</span> ($_SERVER[<span class="str">'REQUEST_METHOD'</span>] == <span class="str">"POST"</span>) {
+    $username = $_POST[<span class="str">'username'</span>];
+    $password = $_POST[<span class="str">'password'</span>];
+
+    $sql = <span class="str">"SELECT * FROM t_login
+            WHERE username = '$username'
+            AND password = SHA1('$password')"</span>;
+
+    $data = $mysql-&gt;<span class="fn">query</span>($sql) <span class="kw">or die</span>($mysql-&gt;error);
+
+    <span class="kw">if</span> ($data-&gt;num_rows != 0) {
+        $row = <span class="fn">mysqli_fetch_object</span>($data);
+        $_SESSION[<span class="str">'username'</span>] = $row-&gt;username;
+        $_SESSION[<span class="str">'level'</span>]    = $row-&gt;level;
+        <span class="fn">header</span>(<span class="str">'location:index.php'</span>);
+    } <span class="kw">else</span> {
+        $error = <span class="str">"Username atau password salah"</span>;
+    }
+}
+<span class="kw">include</span> <span class="str">'views/v_login.php'</span>;</pre>
+        </div>
+
+        <!-- Materi: helper.php -->
+        <h3>lib/helper.php  Fungsi checkLogin &amp; sudahLogin</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP  lib/helper.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="cm">// Redirect ke login jika belum login</span>
+<span class="kw">function</span> <span class="fn">checkLogin</span>() {
+    $username = @$_SESSION[<span class="str">'username'</span>];
+    $level    = @$_SESSION[<span class="str">'level'</span>];
+    <span class="kw">if</span> (<span class="fn">empty</span>($username) <span class="kw">AND</span> <span class="fn">empty</span>($level))
+        <span class="fn">header</span>(<span class="str">"location:login.php"</span>);
+}
+
+<span class="cm">// Redirect ke index jika sudah login</span>
+<span class="kw">function</span> <span class="fn">sudahLogin</span>() {
+    $username = @$_SESSION[<span class="str">'username'</span>];
+    $level    = @$_SESSION[<span class="str">'level'</span>];
+    <span class="kw">if</span> (!<span class="fn">empty</span>($username) <span class="kw">AND</span> !<span class="fn">empty</span>($level))
+        <span class="fn">header</span>(<span class="str">"location:index.php"</span>);
+}</pre>
+        </div>
+
+        <div class="info-box warn">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>Panggil <code>checkLogin()</code> di setiap halaman yang perlu login. Panggil <code>sudahLogin()</code> di <strong>login.php</strong> agar user yang sudah login tidak bisa balik ke halaman login.</p>
+        </div>
+
+        <!-- ─── TUGAS / STUDI KASUS SESI 17 ─── -->
+        <div class="study-box">
+            <h4><i class="fa-solid fa-flask"></i> Studi Kasus  Sesi 17</h4>
+            <p>Hasil tampilan halaman login (tanpa Bootstrap) dan tampilan database phpMyAdmin.</p>
+        </div>
+
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-display"></i> Hasil Tampilan ketika mau login (tanpa bootstrap)</div>
+                <img src="../assets/crud-login.png" alt="Tampilan halaman login" loading="lazy">
+            </div>
+        </div>
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-database"></i> Tampilan database  phpMyAdmin (tabel t_login)</div>
+                <img src="../assets/tampilan-crud-login.png" alt="Tampilan database phpMyAdmin" loading="lazy">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SEC 3  SEARCHING
+    ══════════════════════════════════════════ -->
+    <div class="section-block" id="sec-3">
+        <h2><span class="sec-num">3</span> Sesi 18  Searching, Ordering &amp; Sorting</h2>
+        <p>Fitur pencarian menggunakan metode <strong>GET</strong> sehingga keyword terlihat di URL. Sorting dilakukan dengan parameter <code>sort</code> dan <code>order</code> melalui link di header tabel.</p>
+
+        <!-- Materi: form search -->
+        <h3>Step 1  Form Pencarian di views/v_index.php</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">HTML  views/v_index.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="cm">&lt;!-- Form search, method GET agar keyword tampil di URL --&gt;</span>
+&lt;<span class="kw">form</span> method=<span class="str">"GET"</span> action=<span class="str">"index.php"</span>&gt;
+    Cari Berdasarkan NIS dan NAMA
+    &lt;<span class="kw">input</span> type=<span class="str">"text"</span> name=<span class="str">"search"</span>
+           value=<span class="str">"&lt;?= @$search ?&gt;"</span>&gt;
+    &lt;<span class="kw">button</span> type=<span class="str">"submit"</span>&gt;Cari&lt;/<span class="kw">button</span>&gt;
+&lt;/<span class="kw">form</span>&gt;
+
+<span class="cm">&lt;!-- Sorting pada header tabel --&gt;</span>
+&lt;<span class="kw">th</span>&gt;NIS
+    &lt;<span class="kw">a</span> href=<span class="str">"index.php?sort=nis&amp;order=asc"</span>&gt;▲&lt;/<span class="kw">a</span>&gt;
+    &lt;<span class="kw">a</span> href=<span class="str">"index.php?sort=nis&amp;order=desc"</span>&gt;▼&lt;/<span class="kw">a</span>&gt;
+&lt;/<span class="kw">th</span>&gt;
+&lt;<span class="kw">th</span>&gt;Nama Lengkap
+    &lt;<span class="kw">a</span> href=<span class="str">"index.php?sort=nama_lengkap&amp;order=asc"</span>&gt;▲&lt;/<span class="kw">a</span>&gt;
+    &lt;<span class="kw">a</span> href=<span class="str">"index.php?sort=nama_lengkap&amp;order=desc"</span>&gt;▼&lt;/<span class="kw">a</span>&gt;
+&lt;/<span class="kw">th</span>&gt;</pre>
+        </div>
+
+        <!-- Materi: index.php searching -->
+        <h3>Step 2  Logika di index.php</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP  index.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>$sql = <span class="str">'SELECT * FROM t_siswa'</span>;
+
+<span class="cm">// Searching</span>
+$search = @$_GET[<span class="str">'search'</span>];
+<span class="kw">if</span> (!<span class="fn">empty</span>($search))
+    $sql .= <span class="str">" WHERE nis LIKE '%$search%'
+             OR nama_lengkap LIKE '%$search%'"</span>;
+
+<span class="cm">// Ordering</span>
+$order_field = @$_GET[<span class="str">'sort'</span>];
+$order_mode  = @$_GET[<span class="str">'order'</span>];
+<span class="kw">if</span> (!<span class="fn">empty</span>($order_field) &amp;&amp; !<span class="fn">empty</span>($order_mode))
+    $sql .= <span class="str">" ORDER BY $order_field $order_mode"</span>;
+
+$listSiswa = $mysql-&gt;<span class="fn">query</span>($sql);</pre>
+        </div>
+
+        <div class="study-box">
+            <h4><i class="fa-solid fa-flask"></i> Studi Kasus  Sesi 18</h4>
+            <p>Buat searching dan sorting untuk kolom lainnya. Tambahkan tombol Reset untuk mengembalikan ke kondisi semula.</p>
+        </div>
+
+        <!-- ─── TUGAS SESI 18 ─── -->
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-magnifying-glass"></i> Hasil Tampilan  berhasil searching</div>
+                <img src="../assets/tampilan-crud-searching.png" alt="Hasil searching" loading="lazy">
+            </div>
+        </div>
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-arrow-up-a-z"></i> Hasil Tampilan  berhasil ordering &amp; sorting</div>
+                <img src="../assets/tampilan-crud-ordering.png" alt="Hasil ordering sorting" loading="lazy">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SEC 4  UPLOAD FILE
+    ══════════════════════════════════════════ -->
+    <div class="section-block" id="sec-4">
+        <h2><span class="sec-num">4</span> Sesi 19  Upload File &amp; Default Picture</h2>
+        <p>Tambahkan kolom <code>file</code> bertipe <code>varchar(100)</code> ke tabel <code>t_siswa</code>, lalu buat folder <code>media/images/</code> sebagai lokasi penyimpanan file upload.</p>
+
+        <div class="info-box">
+            <i class="fa-solid fa-folder-open"></i>
+            <p>Form yang mengandung <code>input type="file"</code> <strong>wajib</strong> memiliki atribut <code>enctype="multipart/form-data"</code>  tanpa ini file tidak akan terkirim ke server.</p>
+        </div>
+
+        <!-- Materi: tambah.php upload -->
+        <h3>tambah.php  Proses Upload</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP  tambah.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>$foto = $_FILES[<span class="str">'foto'</span>];
+
+<span class="kw">if</span> (!<span class="fn">empty</span>($foto) <span class="kw">AND</span> $foto[<span class="str">'error'</span>] == 0) {
+    $path   = <span class="str">"./media/images/"</span>;
+    $upload = <span class="fn">move_uploaded_file</span>(
+        $foto[<span class="str">'tmp_name'</span>],
+        $path . $foto[<span class="str">'name'</span>]
+    );
+    <span class="kw">if</span> (!$upload) {
+        <span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">"Upload file gagal"</span>);
+        <span class="fn">header</span>(<span class="str">'location: index.php'</span>);
+    }
+    $file = $foto[<span class="str">'name'</span>];
+}
+
+$sql = <span class="str">"INSERT INTO t_siswa
+        (nis, nama_lengkap, jenis_kelamin, alamat, no_telp, id_kelas, file)
+        VALUES('$nis','$nama_lengkap','$jenis_kelamin',
+               '$alamat','$no_telp','$kelas','$file')"</span>;</pre>
+        </div>
+
+        <!-- Materi: v_index foto default -->
+        <h3>views/v_index.php  Tampilkan Foto / Default</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP + HTML  v_index.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;<span class="kw">td</span>&gt;
+    &lt;?php <span class="kw">if</span> (!<span class="fn">empty</span>($siswa[<span class="str">'file'</span>])) { ?&gt;
+        &lt;<span class="kw">img</span> width=<span class="str">"90"</span> height=<span class="str">"90"</span>
+             src=<span class="str">"&lt;?php echo base_url() ?&gt;/media/images/&lt;?php echo $siswa['file'] ?&gt;"</span>&gt;
+    &lt;?php } <span class="kw">else</span> { ?&gt;
+        &lt;<span class="kw">img</span> width=<span class="str">"90"</span> height=<span class="str">"90"</span> src=<span class="str">"assets/img/ava1.png"</span>&gt;
+    &lt;?php } ?&gt;
+&lt;/<span class="kw">td</span>&gt;</pre>
+        </div>
+
+        <div class="info-box warn">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>Batas default upload PHP adalah <strong>2MB</strong>. Ubah di XAMPP Control Panel → Apache Config → <code>php.ini</code> → cari <code>upload_max_filesize</code> → restart Apache.</p>
+        </div>
+
+        <div class="study-box">
+            <h4><i class="fa-solid fa-flask"></i> Studi Kasus  Sesi 19</h4>
+            <p>Pastikan foto berhasil tampil di halaman index dan form edit bisa menampilkan preview foto sebelumnya.</p>
+        </div>
+
+        <!-- ─── TUGAS SESI 19 ─── -->
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-image"></i> Hasil Tampilan  berhasil upload, foto tampil</div>
+                <img src="../assets/tampilan-crud-upload.png" alt="Hasil upload foto" loading="lazy">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SEC 5  MODAL AJAX
+    ══════════════════════════════════════════ -->
+    <div class="section-block" id="sec-5">
+        <h2><span class="sec-num">5</span> Sesi 20  Bootstrap Modal &amp; Ajax</h2>
+        <p>Alih-alih langsung menghapus data ketika Delete diklik, kita tampilkan <strong>modal konfirmasi</strong> Bootstrap terlebih dahulu. Proses delete dilakukan via <strong>Ajax</strong> tanpa reload halaman, notifikasi menggunakan <strong>Toastr</strong>.</p>
+
+        <div class="diff-grid">
+            <div class="diff-card">
+                <h4><i class="fa-solid fa-xmark-circle" style="color:#c0392b;"></i> Cara Lama</h4>
+                <ul>
+                    <li>Klik delete → langsung hapus</li>
+                    <li>Tidak ada konfirmasi</li>
+                    <li>Halaman reload penuh</li>
+                    <li>Tidak ada notifikasi</li>
+                </ul>
+            </div>
+            <div class="diff-card">
+                <h4><i class="fa-solid fa-check-circle" style="color:var(--green-dk);"></i> Cara Baru (Ajax)</h4>
+                <ul>
+                    <li>Klik delete → muncul modal</li>
+                    <li>User pilih Ya / Tidak</li>
+                    <li>Ajax POST ke delete.php</li>
+                    <li>Baris fade-out + Toastr muncul</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Materi: JS modal -->
+        <h3>JavaScript di v_index.php (dari materi)</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript  v_index.php (materi)</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>$(<span class="kw">function</span>() {
+    $(<span class="str">".btnDelete"</span>).<span class="fn">on</span>(<span class="str">"click"</span>, <span class="kw">function</span>(e) {
+        e.<span class="fn">preventDefault</span>();
+        <span class="kw">var</span> nama = $(this).<span class="fn">parent</span>().<span class="fn">parent</span>().<span class="fn">children</span>()[2];
+        nama = $(nama).<span class="fn">html</span>();
+        <span class="kw">var</span> tr   = $(this).<span class="fn">parent</span>().<span class="fn">parent</span>();
+        <span class="kw">var</span> href = $(this).<span class="fn">attr</span>(<span class="str">'href'</span>);
+        $(<span class="str">".modal"</span>).<span class="fn">modal</span>(<span class="str">'show'</span>);
+        $(<span class="str">".modal-title"</span>).<span class="fn">html</span>(<span class="str">'Konfirmasi'</span>);
+        $(<span class="str">".modal-body"</span>).<span class="fn">html</span>(<span class="str">'Anda yakin ingin menghapus data &lt;b&gt;'</span> + nama + <span class="str">'&lt;/b&gt; ?'</span>);
+        $(<span class="str">'.btnYa'</span>).<span class="fn">off</span>();
+        $(<span class="str">'.btnYa'</span>).<span class="fn">on</span>(<span class="str">'click'</span>, <span class="kw">function</span>() {
+            $.<span class="fn">ajax</span>({
+                <span class="str">'url'</span>    : href,
+                <span class="str">'type'</span>   : <span class="str">'POST'</span>,
+                <span class="str">'success'</span>: <span class="kw">function</span>(result) {
+                    <span class="kw">if</span> (result == 1) {
+                        $(<span class="str">".modal"</span>).<span class="fn">modal</span>(<span class="str">'hide'</span>);
+                        tr.<span class="fn">fadeOut</span>();
+                        toastr.<span class="fn">success</span>(<span class="str">'Data berhasil dihapus'</span>, <span class="str">'Informasi'</span>);
+                    }
+                }
+            });
+        });
+    });
+});</pre>
+        </div>
+
+        <!-- Materi: delete.php -->
+        <h3>delete.php  Response untuk Ajax</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP  delete.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>$nis = $_GET[<span class="str">'nis'</span>];
+<span class="kw">if</span> (!<span class="fn">empty</span>($nis)) {
+    $sql = <span class="str">"DELETE FROM t_siswa WHERE nis = '$nis'"</span>;
+    <span class="kw">if</span> ($mysql-&gt;<span class="fn">query</span>($sql)) { <span class="kw">echo</span> 1; }
+    <span class="kw">else</span>                       { <span class="kw">echo</span> 0; }
+}</pre>
+        </div>
+
+        <!-- ─── TUGAS SESI 20  koding Bayu dari LKPD ─── -->
+        <div class="study-box">
+            <h4><i class="fa-solid fa-flask"></i> Studi Kasus  Sesi 20 (Koding Bayu)</h4>
+            <p>Implementasi menggunakan Bootstrap 5, jQuery CDN, dan Toastr CDN.</p>
+        </div>
+
+        <div class="tugas-label"><i class="fa-solid fa-user-pen"></i> Koding Bayu  v_index.php (LKPD Sesi 20)</div>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP + HTML + JS  views/v_index.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="cm">&lt;!-- Bootstrap CSS --&gt;</span>
+&lt;link href=<span class="str">"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"</span> rel=<span class="str">"stylesheet"</span>&gt;
+<span class="cm">&lt;!-- Toastr CSS --&gt;</span>
+&lt;link rel=<span class="str">"stylesheet"</span> href=<span class="str">"https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"</span>&gt;
+<span class="cm">&lt;!-- jQuery --&gt;</span>
+&lt;script src=<span class="str">"https://code.jquery.com/jquery-3.7.1.min.js"</span>&gt;&lt;/script&gt;
+<span class="cm">&lt;!-- Bootstrap JS --&gt;</span>
+&lt;script src=<span class="str">"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"</span>&gt;&lt;/script&gt;
+<span class="cm">&lt;!-- Toastr JS --&gt;</span>
+&lt;script src=<span class="str">"https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"</span>&gt;&lt;/script&gt;
+
+&lt;div class=<span class="str">"container py-4"</span>&gt;
+  &lt;div class=<span class="str">"card shadow border-0 rounded-4"</span>&gt;
+    &lt;div class=<span class="str">"card-body"</span>&gt;
+
+      &lt;div class=<span class="str">"d-flex justify-content-between align-items-center mb-4"</span>&gt;
+        &lt;h2 class=<span class="str">"fw-bold text-primary mb-1"</span>&gt;Data Siswa&lt;/h2&gt;
+        &lt;div&gt;
+          &lt;a href=<span class="str">"tambah.php"</span> class=<span class="str">"btn btn-success me-2"</span>&gt;+ Tambah Data&lt;/a&gt;
+          &lt;a href=<span class="str">"logout.php"</span> class=<span class="str">"btn btn-danger"</span>&gt;Logout&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      <span class="cm">&lt;!-- SEARCH --&gt;</span>
+      &lt;form method=<span class="str">"GET"</span> action=<span class="str">"index.php"</span> class=<span class="str">"row g-2 mb-4"</span>&gt;
+        &lt;div class=<span class="str">"col-md-8"</span>&gt;
+          &lt;input type=<span class="str">"text"</span> name=<span class="str">"search"</span> class=<span class="str">"form-control"</span>
+                 placeholder=<span class="str">"Cari NIS atau Nama..."</span> value=<span class="str">"&lt;?= @$search ?&gt;"</span>&gt;
+        &lt;/div&gt;
+        &lt;div class=<span class="str">"col-md-2"</span>&gt;&lt;button type=<span class="str">"submit"</span> class=<span class="str">"btn btn-primary w-100"</span>&gt;Cari&lt;/button&gt;&lt;/div&gt;
+        &lt;div class=<span class="str">"col-md-2"</span>&gt;&lt;a href=<span class="str">"index.php"</span> class=<span class="str">"btn btn-secondary w-100"</span>&gt;Reset&lt;/a&gt;&lt;/div&gt;
+      &lt;/form&gt;
+
+      <span class="cm">&lt;!-- TABLE --&gt;</span>
+      &lt;div class=<span class="str">"table-responsive"</span>&gt;
+        &lt;table class=<span class="str">"table table-bordered table-hover align-middle"</span>&gt;
+          &lt;thead class=<span class="str">"table-primary"</span>&gt;
+            &lt;tr&gt;
+              &lt;th&gt;#&lt;/th&gt;&lt;th&gt;Foto&lt;/th&gt;
+              &lt;th&gt;NIS
+                &lt;a class=<span class="str">"text-decoration-none fw-bold"</span> style=<span class="str">"color:#001f5b"</span>
+                   href=<span class="str">"index.php?sort=nis&amp;order=asc"</span>&gt;▲&lt;/a&gt;
+                &lt;a class=<span class="str">"text-decoration-none fw-bold"</span> style=<span class="str">"color:#001f5b"</span>
+                   href=<span class="str">"index.php?sort=nis&amp;order=desc"</span>&gt;▼&lt;/a&gt;
+              &lt;/th&gt;
+              &lt;th&gt;Nama
+                &lt;a class=<span class="str">"text-decoration-none fw-bold"</span> style=<span class="str">"color:#001f5b"</span>
+                   href=<span class="str">"index.php?sort=nama_lengkap&amp;order=asc"</span>&gt;▲&lt;/a&gt;
+                &lt;a class=<span class="str">"text-decoration-none fw-bold"</span> style=<span class="str">"color:#001f5b"</span>
+                   href=<span class="str">"index.php?sort=nama_lengkap&amp;order=desc"</span>&gt;▼&lt;/a&gt;
+              &lt;/th&gt;
+              &lt;th&gt;JK&lt;/th&gt;
+              &lt;th&gt;Kelas
+                &lt;a href=<span class="str">"index.php?sort=kelas&amp;order=asc"</span> class=<span class="str">"text-decoration-none fw-bold"</span> style=<span class="str">"color:#001f5b"</span>&gt;▲&lt;/a&gt;
+                &lt;a href=<span class="str">"index.php?sort=kelas&amp;order=desc"</span> class=<span class="str">"text-decoration-none fw-bold"</span> style=<span class="str">"color:#001f5b"</span>&gt;▼&lt;/a&gt;
+              &lt;/th&gt;
+              &lt;th&gt;Jurusan
+                &lt;a href=<span class="str">"index.php?sort=jurusan&amp;order=asc"</span> class=<span class="str">"text-decoration-none fw-bold"</span> style=<span class="str">"color:#001f5b"</span>&gt;▲&lt;/a&gt;
+                &lt;a href=<span class="str">"index.php?sort=jurusan&amp;order=desc"</span> class=<span class="str">"text-decoration-none fw-bold"</span> style=<span class="str">"color:#001f5b"</span>&gt;▼&lt;/a&gt;
+              &lt;/th&gt;
+              &lt;th&gt;Alamat&lt;/th&gt;&lt;th&gt;Gol. Darah&lt;/th&gt;&lt;th&gt;Nama Ibu&lt;/th&gt;&lt;th&gt;Aksi&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            &lt;?php $i = 1; while ($siswa = $listSiswa-&gt;fetch_array()) { ?&gt;
+            &lt;tr&gt;
+              &lt;td&gt;&lt;?= $i++; ?&gt;&lt;/td&gt;
+              &lt;td&gt;
+                &lt;img src=<span class="str">"&lt;?= base_url() ?&gt;/images/&lt;?= $siswa['file'] ?&gt;"</span>
+                     width=<span class="str">"70"</span> height=<span class="str">"70"</span> class=<span class="str">"rounded shadow-sm"</span>&gt;
+              &lt;/td&gt;
+              &lt;td&gt;&lt;?= $siswa['nis'] ?&gt;&lt;/td&gt;
+              &lt;td&gt;&lt;?= $siswa['nama_lengkap'] ?&gt;&lt;/td&gt;
+              &lt;td&gt;&lt;?= $siswa['jenis_kelamin'] ?&gt;&lt;/td&gt;
+              &lt;td&gt;&lt;?= $siswa['kelas'] ?&gt;&lt;/td&gt;
+              &lt;td&gt;&lt;?= $siswa['jurusan'] ?&gt;&lt;/td&gt;
+              &lt;td&gt;&lt;?= $siswa['alamat'] ?&gt;&lt;/td&gt;
+              &lt;td&gt;&lt;?= $siswa['golongan_darah'] ?&gt;&lt;/td&gt;
+              &lt;td&gt;&lt;?= $siswa['nama_ibu_kandung'] ?&gt;&lt;/td&gt;
+              &lt;td&gt;
+                &lt;a href=<span class="str">"edit.php?nis=&lt;?= $siswa['nis'] ?&gt;"</span> class=<span class="str">"btn btn-warning btn-sm"</span>&gt;Edit&lt;/a&gt;
+                &lt;a href=<span class="str">"delete.php?nis=&lt;?= $siswa['nis'] ?&gt;"</span> class=<span class="str">"btn btn-danger btn-sm btnDelete"</span>&gt;Delete&lt;/a&gt;
+              &lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;?php } ?&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="cm">&lt;!-- MODAL --&gt;</span>
+&lt;div class=<span class="str">"modal fade"</span> id=<span class="str">"modalHapus"</span> tabindex=<span class="str">"-1"</span>&gt;
+  &lt;div class=<span class="str">"modal-dialog"</span>&gt;
+    &lt;div class=<span class="str">"modal-content"</span>&gt;
+      &lt;div class=<span class="str">"modal-header bg-danger text-white"</span>&gt;
+        &lt;h5 class=<span class="str">"modal-title"</span>&gt;Konfirmasi Hapus&lt;/h5&gt;
+        &lt;button type=<span class="str">"button"</span> class=<span class="str">"btn-close btn-close-white"</span> data-bs-dismiss=<span class="str">"modal"</span>&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=<span class="str">"modal-body"</span>&gt;Yakin mau hapus data ini?&lt;/div&gt;
+      &lt;div class=<span class="str">"modal-footer"</span>&gt;
+        &lt;button type=<span class="str">"button"</span> class=<span class="str">"btn btn-secondary"</span> data-bs-dismiss=<span class="str">"modal"</span>&gt;Tidak&lt;/button&gt;
+        &lt;button type=<span class="str">"button"</span> class=<span class="str">"btn btn-danger btnYa"</span>&gt;Ya, Hapus&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+$(document).ready(function() {
+    let href, tr;
+    $('.btnDelete').click(function(e) {
+        e.preventDefault();
+        href = $(this).attr('href');
+        tr   = $(this).closest('tr');
+        let nama = tr.find('td:eq(3)').text();
+        $('#modalHapus .modal-body').html('Yakin ingin menghapus data &lt;b&gt;' + nama + '&lt;/b&gt; ?');
+        new bootstrap.Modal(document.getElementById('modalHapus')).show();
+    });
+    $('.btnYa').click(function() {
+        $.ajax({
+            url: href, type: 'POST',
+            success: function(result) {
+                if (result == '1') {
+                    tr.fadeOut();
+                    toastr.success('Data berhasil dihapus!', 'Informasi');
+                    bootstrap.Modal.getInstance(document.getElementById('modalHapus')).hide();
+                } else {
+                    toastr.error('Data gagal dihapus!', 'Error');
+                }
+            }
+        });
+    });
+});
+&lt;/script&gt;</pre>
+        </div>
+
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-window-restore"></i> Hasil Tampilan  modal Bootstrap muncul</div>
+                <img src="../assets/tampilan-crud-bootstrap.png" alt="Modal bootstrap muncul" loading="lazy">
+            </div>
+        </div>
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-bell"></i> Hasil Tampilan  notifikasi Toastr muncul setelah hapus</div>
+                <img src="../assets/tampilan-crud-notif-bootstrap.png" alt="Notifikasi toastr" loading="lazy">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SEC 6  RELASI & VALIDASI
+    ══════════════════════════════════════════ -->
+    <div class="section-block" id="sec-6">
+        <h2><span class="sec-num">6</span> Sesi 21  Relasi 2 Tabel &amp; Validasi</h2>
+        <p>Kolom <code>kelas</code> (varchar) diganti menjadi <code>id_kelas</code> (int) yang merujuk ke tabel <code>t_kelas</code>. Dropdown kelas menjadi <strong>dinamis</strong> dari database, serta ditambahkan validasi input server-side.</p>
+
+        <div class="info-box danger">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <p><strong>TRUNCATE</strong> tabel siswa dulu sebelum mengubah struktur. TRUNCATE mengosongkan data tapi mempertahankan struktur tabel  berbeda dengan DROP yang menghapus tabelnya.</p>
+        </div>
+
+        <!-- Materi: struktur tabel -->
+        <h3>Struktur Tabel Setelah Alter</h3>
+        <table class="compare-table">
+            <thead><tr><th>#</th><th>Field</th><th>Tipe</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td><code>nis</code></td><td>varchar(10)  PK</td></tr>
+                <tr><td>2</td><td><code>nama_lengkap</code></td><td>varchar(50)</td></tr>
+                <tr><td>3</td><td><code>jenis_kelamin</code></td><td>enum('Laki-Laki','Perempuan')</td></tr>
+                <tr><td>4</td><td><code>alamat</code></td><td>text</td></tr>
+                <tr><td>5</td><td><code>no_telp</code></td><td>varchar(20)</td></tr>
+                <tr><td>6</td><td><code>id_kelas</code> 🔑</td><td>int(11)  FK ke t_kelas</td></tr>
+                <tr><td>7</td><td><code>file</code></td><td>varchar(100)</td></tr>
+            </tbody>
+        </table>
+
+        <!-- Materi: INNER JOIN -->
+        <h3>index.php  INNER JOIN Siswa &amp; Kelas</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP  index.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>$sql = <span class="str">"SELECT * FROM t_siswa
+        INNER JOIN t_kelas ON (t_siswa.id_kelas = t_kelas.id_kelas)"</span>;
+$data = $mysql-&gt;<span class="fn">query</span>($sql) <span class="kw">or die</span>($mysql-&gt;error);</pre>
+        </div>
+
+        <!-- Materi: dropdown kelas -->
+        <h3>Dropdown Kelas Dinamis di Form</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP + HTML  views/v_tambah.php (materi)</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;select name=<span class="str">"id_kelas"</span>&gt;
+    &lt;option value=<span class="str">""</span>&gt;[ Pilih Kelas ]&lt;/option&gt;
+    &lt;?php <span class="kw">while</span> ($murid = @$dataKelas-&gt;<span class="fn">fetch_array</span>()) { ?&gt;
+        &lt;option value=<span class="str">"&lt;?php echo $murid['id_kelas'] ?&gt;"</span>
+            &lt;?php <span class="kw">echo</span> @$siswa[<span class="str">'id_kelas'</span>] == $murid[<span class="str">'id_kelas'</span>] ? <span class="str">'selected'</span> : <span class="str">''</span> ?&gt;&gt;
+            &lt;?php <span class="kw">echo</span> $murid[<span class="str">'nama_kelas'</span>] ?&gt;
+        &lt;/option&gt;
+    &lt;?php } ?&gt;
+&lt;/select&gt;</pre>
+        </div>
+
+        <!-- ─── TUGAS SESI 21  koding Bayu dari LKPD ─── -->
+        <div class="study-box">
+            <h4><i class="fa-solid fa-flask"></i> Studi Kasus  Sesi 21 (Koding Bayu)</h4>
+            <p>Form Bootstrap 5 dengan dropdown kelas dinamis, validasi error, dan preview foto saat edit.</p>
+        </div>
+
+        <div class="tugas-label"><i class="fa-solid fa-user-pen"></i> Koding Bayu  v_index.php (LKPD Sesi 21, perbedaan dari sesi 20)</div>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP  perubahan kolom kelas di v_index.php sesi 21</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="cm">&lt;!-- Sesi 20 pakai $siswa['kelas'] --&gt;</span>
+<span class="cm">&lt;!-- Sesi 21 diganti jadi $siswa['nama_kelas'] (dari INNER JOIN) --&gt;</span>
+&lt;td&gt;&lt;?= $siswa[<span class="str">'nama_kelas'</span>]; ?&gt;&lt;/td&gt;
+&lt;td&gt;&lt;?= $siswa[<span class="str">'jurusan'</span>]; ?&gt;&lt;/td&gt;</pre>
+        </div>
+
+        <div class="tugas-label"><i class="fa-solid fa-user-pen"></i> Koding Bayu  v_tambah.php (LKPD Sesi 21)</div>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP + HTML  views/v_tambah.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;link href=<span class="str">"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"</span> rel=<span class="str">"stylesheet"</span>&gt;
+&lt;?php
+$siswa    = $siswa ?? [];
+$form     = $form  ?? (empty($siswa) ? <span class="str">'add'</span> : <span class="str">'edit'</span>);
+$action   = <span class="str">'tambah.php'</span>;
+$disabled = <span class="str">''</span>;
+<span class="kw">if</span> (!empty($siswa)) {
+    $action   = <span class="str">'edit.php?nis='</span> . $siswa[<span class="str">'nis'</span>];
+    $disabled = <span class="str">'disabled'</span>;
+}
+?&gt;
+&lt;div class=<span class="str">"container py-4"</span>&gt;
+  &lt;div class=<span class="str">"card shadow border-0 rounded-4 mx-auto"</span> style=<span class="str">"max-width:650px"</span>&gt;
+    &lt;div class=<span class="str">"card-body p-4"</span>&gt;
+      &lt;h4 class=<span class="str">"text-center mb-4 text-primary fw-bold"</span>&gt;
+        &lt;?= $form == <span class="str">"add"</span> ? <span class="str">"Tambah Data Siswa"</span> : <span class="str">"Edit Data Siswa"</span> ?&gt;
+      &lt;/h4&gt;
+
+      &lt;?php <span class="kw">if</span> (!empty($success)) { ?&gt;
+        &lt;div class=<span class="str">"alert alert-success"</span>&gt;&lt;?= $success ?&gt;&lt;/div&gt;
+      &lt;?php } ?&gt;
+      &lt;?php <span class="kw">if</span> (!empty($error)) { ?&gt;
+        &lt;div class=<span class="str">"alert alert-danger"</span>&gt;&lt;?= $error ?&gt;&lt;/div&gt;
+      &lt;?php } ?&gt;
+
+      &lt;form action=<span class="str">"&lt;?= $action ?&gt;"</span> method=<span class="str">"POST"</span> enctype=<span class="str">"multipart/form-data"</span>&gt;
+        &lt;div class=<span class="str">"mb-3"</span>&gt;
+          &lt;label class=<span class="str">"form-label"</span>&gt;NIS&lt;/label&gt;
+          &lt;input type=<span class="str">"text"</span> name=<span class="str">"nis"</span> class=<span class="str">"form-control"</span>
+                 value=<span class="str">"&lt;?= $siswa['nis'] ?? '' ?&gt;"</span> &lt;?= $disabled ?&gt;&gt;
+        &lt;/div&gt;
+        &lt;div class=<span class="str">"mb-3"</span>&gt;
+          &lt;label class=<span class="str">"form-label"</span>&gt;Nama Lengkap&lt;/label&gt;
+          &lt;input type=<span class="str">"text"</span> name=<span class="str">"nama_lengkap"</span> class=<span class="str">"form-control"</span>
+                 value=<span class="str">"&lt;?= $siswa['nama_lengkap'] ?? '' ?&gt;"</span>&gt;
+        &lt;/div&gt;
+        &lt;div class=<span class="str">"mb-3"</span>&gt;
+          &lt;label class=<span class="str">"form-label"</span>&gt;Jenis Kelamin&lt;/label&gt;&lt;br&gt;
+          &lt;div class=<span class="str">"form-check form-check-inline"</span>&gt;
+            &lt;input class=<span class="str">"form-check-input"</span> type=<span class="str">"radio"</span> name=<span class="str">"jenis_kelamin"</span> value=<span class="str">"L"</span>
+                   &lt;?= ($siswa[<span class="str">'jenis_kelamin'</span>] ?? <span class="str">''</span>) == <span class="str">'L'</span> ? <span class="str">'checked'</span> : <span class="str">''</span> ?&gt;&gt;
+            &lt;label class=<span class="str">"form-check-label"</span>&gt;Laki-Laki&lt;/label&gt;
+          &lt;/div&gt;
+          &lt;div class=<span class="str">"form-check form-check-inline"</span>&gt;
+            &lt;input class=<span class="str">"form-check-input"</span> type=<span class="str">"radio"</span> name=<span class="str">"jenis_kelamin"</span> value=<span class="str">"P"</span>
+                   &lt;?= ($siswa[<span class="str">'jenis_kelamin'</span>] ?? <span class="str">''</span>) == <span class="str">'P'</span> ? <span class="str">'checked'</span> : <span class="str">''</span> ?&gt;&gt;
+            &lt;label class=<span class="str">"form-check-label"</span>&gt;Perempuan&lt;/label&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=<span class="str">"mb-3"</span>&gt;
+          &lt;label class=<span class="str">"form-label"</span>&gt;Kelas&lt;/label&gt;
+          &lt;select name=<span class="str">"id_kelas"</span> class=<span class="str">"form-select"</span>&gt;
+            &lt;option value=<span class="str">""</span>&gt;[ Pilih Kelas ]&lt;/option&gt;
+            &lt;?php <span class="kw">while</span> ($murid = @$dataKelas-&gt;<span class="fn">fetch_array</span>()) { ?&gt;
+              &lt;option value=<span class="str">"&lt;?php echo $murid['id_kelas'] ?&gt;"</span>
+                &lt;?php <span class="kw">echo</span> @$siswa[<span class="str">'id_kelas'</span>] == $murid[<span class="str">'id_kelas'</span>] ? <span class="str">'selected'</span> : <span class="str">''</span>; ?&gt;&gt;
+                &lt;?php <span class="kw">echo</span> $murid[<span class="str">'nama_kelas'</span>]; ?&gt;
+              &lt;/option&gt;
+            &lt;?php } ?&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div class=<span class="str">"mb-3"</span>&gt;
+          &lt;label class=<span class="str">"form-label"</span>&gt;Golongan Darah&lt;/label&gt;
+          &lt;input type=<span class="str">"text"</span> name=<span class="str">"golongan_darah"</span> class=<span class="str">"form-control"</span>
+                 value=<span class="str">"&lt;?= $siswa['golongan_darah'] ?? '' ?&gt;"</span>&gt;
+        &lt;/div&gt;
+        &lt;div class=<span class="str">"mb-3"</span>&gt;
+          &lt;label class=<span class="str">"form-label"</span>&gt;Foto&lt;/label&gt;
+          &lt;?php <span class="kw">if</span> ($form == <span class="str">"edit"</span> &amp;&amp; !empty($siswa[<span class="str">'file'</span>])) { ?&gt;
+            &lt;div class=<span class="str">"mb-2"</span>&gt;
+              &lt;img src=<span class="str">"images/&lt;?= $siswa['file'] ?&gt;"</span>
+                   width=<span class="str">"90"</span> class=<span class="str">"rounded shadow-sm"</span>&gt;
+            &lt;/div&gt;
+          &lt;?php } ?&gt;
+          &lt;input type=<span class="str">"file"</span> name=<span class="str">"foto"</span> class=<span class="str">"form-control"</span>&gt;
+        &lt;/div&gt;
+        &lt;button type=<span class="str">"submit"</span> class=<span class="str">"btn btn-primary w-100 rounded-3"</span>&gt;
+          &lt;?= $form == <span class="str">"add"</span> ? <span class="str">"Simpan"</span> : <span class="str">"Update"</span> ?&gt;
+        &lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=<span class="str">"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"</span>&gt;&lt;/script&gt;</pre>
+        </div>
+
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-table"></i> Tampilan tabel kelas (phpMyAdmin)</div>
+                <img src="../assets/tampilan-crud-tabel-kelas.png" alt="Tabel kelas" loading="lazy">
+            </div>
+        </div>
+        <div class="result-wrap">
+            <div class="result-card">
+                <div class="result-label"><i class="fa-solid fa-table"></i> Tampilan tabel siswa (phpMyAdmin)</div>
+                <img src="../assets/tampilan-crud-tabel-siswa.png" alt="Tabel siswa" loading="lazy">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SEC 7  VALIDASI
+    ══════════════════════════════════════════ -->
+    <div class="section-block" id="sec-7">
+        <h2><span class="sec-num">7</span> Validasi Input Server-Side</h2>
+        <p>Validasi dilakukan di sisi server menggunakan <code>if-else if</code> berantai. Jika salah satu field kosong, pesan error ditampilkan melalui fungsi <code>flash()</code> tanpa melanjutkan INSERT/UPDATE.</p>
+
+        <h3>Flow Validasi</h3>
+        <div class="flow-wrap">
+            <div class="flow-node start">Start</div>
+            <span class="flow-arr">→</span>
+            <div class="flow-node check">NIS kosong?</div>
+            <span class="flow-arr">→ Ya →</span>
+            <div class="flow-node error">Flash error NIS</div>
+            <span class="flow-arr">→ Finish</span>
+        </div>
+        <div class="flow-wrap" style="margin-top:8px;padding-left:110px;"><span class="flow-arr">↓ Tidak</span></div>
+        <div class="flow-wrap" style="margin-top:8px;">
+            <div style="width:110px;"></div>
+            <div class="flow-node check">Nama kosong?</div>
+            <span class="flow-arr">→ Ya →</span>
+            <div class="flow-node error">Flash error Nama</div>
+            <span class="flow-arr">→ Finish</span>
+        </div>
+        <div class="flow-wrap" style="margin-top:8px;padding-left:110px;"><span class="flow-arr">↓ Tidak</span></div>
+        <div class="flow-wrap" style="margin-top:8px;">
+            <div style="width:110px;"></div>
+            <div class="flow-node success">Insert / Update Database</div>
+            <span class="flow-arr">→ Finish</span>
+        </div>
+
+        <h3>tambah.php  Implementasi Validasi</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP  tambah.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>$nis           = @$_POST[<span class="str">'nis'</span>];
+$nama_lengkap  = @$_POST[<span class="str">'nama_lengkap'</span>];
+$jenis_kelamin = @$_POST[<span class="str">'jenis_kelamin'</span>];
+$alamat        = @$_POST[<span class="str">'alamat'</span>];
+$no_telp       = @$_POST[<span class="str">'no_telp'</span>];
+$kelas         = @$_POST[<span class="str">'id_kelas'</span>];
+$foto          = @$_FILES[<span class="str">'foto'</span>];
+
+<span class="kw">if</span> (<span class="fn">empty</span>($nis)) {
+    <span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'Mohon masukan NIS dengan benar'</span>);
+} <span class="kw">else if</span> (<span class="fn">empty</span>($nama_lengkap)) {
+    <span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'Mohon masukan Nama Lengkap dengan benar'</span>);
+} <span class="kw">else</span> {
+    <span class="cm">// Validasi lolos  proses upload &amp; insert</span>
+    <span class="kw">if</span> (!<span class="fn">empty</span>($foto) <span class="kw">AND</span> $foto[<span class="str">'error'</span>] == 0) {
+        $path   = <span class="str">"./media/images/"</span>;
+        $upload = <span class="fn">move_uploaded_file</span>($foto[<span class="str">'tmp_name'</span>], $path . $foto[<span class="str">'name'</span>]);
+        <span class="kw">if</span> (!$upload) { <span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">"Upload file gagal"</span>); }
+        $file = $foto[<span class="str">'name'</span>];
+    }
+    $sql = <span class="str">"INSERT INTO t_siswa
+            (nis, nama_lengkap, jenis_kelamin, alamat, no_telp, id_kelas, file)
+            VALUES('$nis','$nama_lengkap','$jenis_kelamin',
+                   '$alamat','$no_telp','$kelas','$file')"</span>;
+    $mysql-&gt;<span class="fn">query</span>($sql);
+    <span class="fn">header</span>(<span class="str">'location: index.php'</span>);
+}</pre>
+        </div>
+
+        <h3>Menampilkan Pesan Error di View</h3>
+        <div class="code-block">
+            <div class="code-header"><span class="code-lang">PHP + HTML  views/v_tambah.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;?php <span class="kw">if</span> (!empty($success)) { ?&gt;
+    &lt;div class=<span class="str">"alert alert-success"</span>&gt;&lt;?= $success ?&gt;&lt;/div&gt;
+&lt;?php } ?&gt;
+
+&lt;?php <span class="kw">if</span> (!empty($error)) { ?&gt;
+    &lt;div class=<span class="str">"alert alert-danger"</span>&gt;&lt;?= $error ?&gt;&lt;/div&gt;
+&lt;?php } ?&gt;</pre>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SEC 8  KESIMPULAN
+    ══════════════════════════════════════════ -->
+    <div class="section-block" id="sec-8">
+        <h2><span class="sec-num">8</span> Kesimpulan</h2>
+        <div class="info-box">
+            <i class="fa-solid fa-check-circle"></i>
+            <p>Lima sesi praktikum ini membangun satu aplikasi CRUD PHP Native yang lengkap secara bertahap  dari autentikasi session, pencarian &amp; pengurutan data, upload file, konfirmasi hapus via Ajax Modal, hingga relasi antar tabel dan validasi form server-side. Memahami alur ini dari awal secara manual sangat membantu saat bermigrasi ke framework seperti Laravel.</p>
+        </div>
+        <table class="compare-table">
+            <thead><tr><th>Sesi</th><th>Fitur</th><th>Konsep Utama</th></tr></thead>
+            <tbody>
+                <tr><td>17</td><td>Login &amp; Authorization</td><td>Session, SHA1, checkLogin(), sudahLogin()</td></tr>
+                <tr><td>18</td><td>Searching &amp; Sorting</td><td>$_GET, LIKE, ORDER BY, parameter URL</td></tr>
+                <tr><td>19</td><td>Upload File</td><td>$_FILES, move_uploaded_file(), enctype</td></tr>
+                <tr><td>20</td><td>Modal &amp; Ajax</td><td>Bootstrap 5 Modal, $.ajax, Toastr, fadeOut</td></tr>
+                <tr><td>21</td><td>Relasi &amp; Validasi</td><td>INNER JOIN, dropdown dinamis, flash() error</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    </div><!-- /article-body -->
+</article>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-card">
+        <h4>Daftar Isi</h4>
+        <nav class="toc-list">
+            <a href="#sec-1">Overview Sesi</a>
+            <a href="#sec-2">Login &amp; Authorization</a>
+            <a href="#sec-3">Searching &amp; Sorting</a>
+            <a href="#sec-4">Upload File</a>
+            <a href="#sec-5">Modal &amp; Ajax</a>
+            <a href="#sec-6">Relasi 2 Tabel</a>
+            <a href="#sec-7">Validasi Input</a>
+            <a href="#sec-8">Kesimpulan</a>
+        </nav>
+    </div>
+    
+    <a href="laravel-api.html" style="color:inherit;">
+        <div class="sidebar-card next-card">
+            <div>
+                <p class="next-label">Artikel Sebelumnya</p>
+                <p class="next-title">Laravel API</p>
+            </div>
+            <i class="fa-solid fa-arrow-left"></i>
+        </div>
+    </a>
+</aside>
+</div>
+
+<footer class="footer">
+    <p>© 2026 Bayu Dev. All rights reserved.</p> 
+</footer>
+
+<script>
+function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 2000);
+    });
+}
+const sections = document.querySelectorAll('[id^="sec-"]');
+const tocLinks  = document.querySelectorAll('.toc-list a');
+const observer  = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.remove('active'));
+            const active = document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);
+            if (active) active.classList.add('active');
+        }
+    });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+/* =========================
+   BACKGROUND BLUR
+========================= */
+
+.blur {
+
+    position: fixed;
+
+    border-radius: 50%;
+
+    filter: blur(120px);
+
+    z-index: -1;
+
+    opacity: 0.65;
+
+}
+
+.blur1 {
+
+    width: 320px;
+    height: 320px;
+
+    background: #93DA97;
+
+    top: -120px;
+    left: -120px;
+
+}
+
+.blur2 {
+
+    width: 360px;
+    height: 360px;
+
+    background: #E8FFD7;
+
+    bottom: -140px;
+    right: -140px;
+
+}
+
+/* =========================
+   BADGE
+========================= */
+
+.badge,
+.section-badge {
+
+    display: inline-block;
+
+    padding: 8px 14px;
+
+    border-radius: 999px;
+
+    background: rgba(255,255,255,0.72);
+
+    border: 1px solid rgba(255,255,255,0.45);
+
+    backdrop-filter: blur(12px);
+
+    box-shadow: var(--shadow);
+
+    color: var(--green-dark);
+
+    font-size: 0.85rem;
+
+    font-weight: 600;
+
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.btn {
+
+    padding: 13px 24px;
+
+    border-radius: 16px;
+
+    font-weight: 600;
+
+    transition: 0.25s ease;
+
+}
+
+.btn-primary {
+
+    background: linear-gradient(
+        135deg,
+        var(--green-primary),
+        var(--green-soft)
+    );
+
+    color: white;
+
+    box-shadow: 0 10px 24px rgba(94,147,108,0.20);
+
+}
+
+.btn-primary:hover {
+
+    transform: translateY(-3px);
+
+}
+
+.btn-secondary {
+
+    background: rgba(255,255,255,0.68);
+
+    backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(255,255,255,0.45);
+
+    color: var(--text);
+
+}
+
+.btn-secondary:hover {
+
+    background: var(--cream);
+
+}

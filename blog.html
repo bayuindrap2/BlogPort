@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | Bayu Portfolio</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/blog.css">
+    
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <!-- NAVBAR -->
+
+<nav class="navbar">
+
+    <a href="index.html" class="logo">
+        Bayu Dev.
+    </a>
+
+    <ul class="nav-links">
+
+        <li>
+            <a href="index.html">
+                Home
+            </a>
+        </li>
+
+        <li>
+            <a href="about.html">
+                About
+            </a>
+        </li>
+
+        <li>
+            <a href="blog.html" class="active">
+                Blog
+            </a>
+        </li>
+
+        <li>
+            <a href="contact.html">
+                Contact
+            </a>
+        </li>
+
+    </ul>
+
+</nav>
+
+    <!-- Hero -->
+    <section class="blog-hero">
+        <div class="container">
+            <h1>My Blog</h1>
+            <p>
+                Kumpulan materi dan pembahasan seputar Laravel,
+                PHP Native, Database, API, dan Web Development.
+            </p>
+        </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section class="blog-section">
+        <div class="container">
+
+            <div class="blog-grid">
+
+                <!-- Card 1 -->
+                <article class="blog-card">
+                    <img src="assets/laravellog.webp" alt="Laravel Part 1">
+
+                    <div class="blog-content">
+                        <span class="blog-category">Laravel</span>
+
+                        <h2>Framework Laravel Part 1</h2>
+
+                        <p>
+                            Pengenalan dasar framework Laravel mulai dari
+                            instalasi, struktur folder, routing, hingga konsep MVC.
+                        </p>
+
+                        <a href="articles/framework-laravel-part1.html" class="read-more">
+                            Read More
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="blog-card">
+                    <img src="assets/laravelmigrate.png" alt="Migration">
+
+                    <div class="blog-content">
+                        <span class="blog-category">Database</span>
+
+                        <h2>Laravel Database Migration</h2>
+
+                        <p>
+                            Belajar membuat tabel database menggunakan migration
+                            serta memahami struktur database pada Laravel.
+                        </p>
+
+                        <a href="articles/laravel-migration.html" class="read-more">
+                            Read More
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="blog-card">
+                    <img src="assets/laravelcontroller.webp" alt="Controller">
+
+                    <div class="blog-content">
+                        <span class="blog-category">Laravel</span>
+
+                        <h2>Laravel Controller & Facade DB</h2>
+
+                        <p>
+                            Membahas penggunaan controller serta query database
+                            menggunakan Facade DB pada Laravel.
+                        </p>
+
+                        <a href="articles/controller-facade-db.html" class="read-more">
+                            Read More
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 4 -->
+                <article class="blog-card">
+                    <img src="assets/laravelcrud.webp" alt="Create Data">
+
+                    <div class="blog-content">
+                        <span class="blog-category">CRUD</span>
+
+                        <h2>Laravel : Create Data with Facade DB</h2>
+
+                        <p>
+                            Tutorial menambahkan data ke database menggunakan
+                            query builder dan Facade DB Laravel.
+                        </p>
+
+                        <a href="articles/create-data.html" class="read-more">
+                            Read More
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 5 -->
+                <article class="blog-card">
+                    <img src="assets/laravelcrud.webp" alt="Edit Delete">
+
+                    <div class="blog-content">
+                        <span class="blog-category">CRUD</span>
+
+                        <h2>Laravel : Edit & Delete Data</h2>
+
+                        <p>
+                            Pembahasan fitur update dan delete data pada Laravel
+                            menggunakan query builder dan route.
+                        </p>
+
+                        <a href="articles/edit-delete.html" class="read-more">
+                            Read More
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 6 -->
+                <article class="blog-card">
+                    <img src="assets/laravelele.webp" alt="Eloquent">
+
+                    <div class="blog-content">
+                        <span class="blog-category">ORM</span>
+
+                        <h2>Laravel : Eloquent & ORM</h2>
+
+                        <p>
+                            Memahami konsep ORM serta penggunaan Eloquent
+                            Model untuk mengelola database dengan mudah.
+                        </p>
+
+                        <a href="articles/eloquent-orm.html" class="read-more">
+                            Read More
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 7 -->
+                <article class="blog-card">
+                    <img src="assets/laravelapi.png" alt="Laravel API">
+
+                    <div class="blog-content">
+                        <span class="blog-category">API</span>
+
+                        <h2>Laravel API</h2>
+
+                        <p>
+                            Tutorial membuat REST API sederhana menggunakan
+                            Laravel lengkap dengan response JSON.
+                        </p>
+
+                        <a href="articles/laravel-api.html" class="read-more">
+                            Read More
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 8 -->
+                <article class="blog-card">
+                    <img src="assets/crud-php-mysqli.jpg" alt="PHP Native">
+
+                    <div class="blog-content">
+                        <span class="blog-category">PHP Native</span>
+
+                        <h2>
+                            Login, Searching, Upload, Bootstrap,
+                            Relasi pada CRUD PHP Native
+                        </h2>
+
+                        <p>
+                            Pembahasan fitur penting pada CRUD PHP Native mulai
+                            dari login hingga upload file dan relasi database.
+                        </p>
+
+                        <a href="articles/php-native-crud.html" class="read-more">
+                            Read More
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Bayu Portfolio. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel Eloquent &amp; ORM  Bayu Dev</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/eloquent-orm.css" />
+
+</head>
+<body>
+
+<div class="blur-a"></div>
+<div class="blur-b"></div>
+
+<nav class="navbar">
+    <a href="../index.html" class="logo">Bayu Dev.</a>
+    <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+<article class="fade-up">
+
+    <a href="../blog.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Blog</a>
+
+    <header class="article-header">
+        <div class="article-meta">
+            <span class="cat-badge">ORM</span>
+            <span class="dot">·</span>
+            <span class="article-date">27 November 2025</span>
+            <span class="dot">·</span>
+            <span class="read-time"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>16 menit baca</span>
+        </div>
+        <h1 class="article-title">Laravel <span>Eloquent &amp; ORM</span></h1>
+        <p class="article-desc">
+            Memahami Object-Relational Mapping (ORM) dengan Eloquent, cara membuat Model, CRUD operations,
+            dan perbedaan signifikan antara Eloquent dan Facade DB untuk interaksi database.
+        </p>
+    </header>
+
+    <div class="divider"></div>
+
+    <div class="article-body">
+
+        <!-- SEC 1: INTRO -->
+        <div class="section-block" id="sec-1">
+            <h2><span class="sec-num">1</span> Apa itu Eloquent &amp; ORM?</h2>
+            <p>
+                <strong>ORM (Object-Relational Mapping)</strong> adalah teknik programming yang memetakan
+                data dari database (relasional) ke dalam bentuk objek di bahasa pemrograman.
+                <strong>Eloquent</strong> adalah ORM bawaan Laravel yang sangat powerful dan mudah digunakan.
+            </p>
+            <table class="compare-table">
+                <thead><tr><th>Aspek</th><th>Facade DB</th><th>Eloquent ORM</th></tr></thead>
+                <tbody>
+                    <tr><td>Tipe</td><td>Query Builder (SQL-like)</td><td>Object-Relational Mapping</td></tr>
+                    <tr><td>Pendekatan</td><td>Procedural, langsung SQL</td><td>Object-oriented, berbasis Model</td></tr>
+                    <tr><td>Relasi</td><td>Memerlukan JOIN manual</td><td>Built-in relationship support</td></tr>
+                    <tr><td>Struktur</td><td>Sederhana, cepat untuk query kecil</td><td>Terstruktur, ideal untuk aplikasi besar</td></tr>
+                    <tr><td>Learning Curve</td><td>Mudah dipelajari</td><td>Butuh waktu, tapi sangat fleksibel</td></tr>
+                </tbody>
+            </table>
+
+            <div class="info-box">
+                <i class="fa-solid fa-lightbulb"></i>
+                <p>
+                    <strong>Analogi:</strong> DB Facades seperti menulis SQL langsung ke database.
+                    Eloquent seperti memiliki sekretaris yang mengerti logika bisnis
+                    dan bisa mengubah perintah Anda menjadi SQL secara otomatis.
+                </p>
+            </div>
+        </div>
+
+        <!-- SEC 2: CREATE MODEL -->
+        <div class="section-block" id="sec-2">
+            <h2><span class="sec-num">2</span> Creating Eloquent Model</h2>
+            <p>
+                Untuk menggunakan Eloquent, kita harus membuat sebuah <strong>Model</strong> yang merepresentasikan
+                tabel di database. Model terletak di folder <code>app/Models/</code>.
+            </p>
+
+            <h3>Perintah Membuat Model</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">CMD / Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <pre>php artisan make:model Siswa</pre>
+            </div>
+
+            <p>File <code>app/Models/Siswa.php</code> akan terbuat dengan konten:</p>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  app/Models/Siswa.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Models;
+
+<span class="kw">use</span> Illuminate\Database\Eloquent\Factories\HasFactory;
+<span class="kw">use</span> Illuminate\Database\Eloquent\Model;
+
+<span class="kw">class</span> <span class="fn">Siswa</span> <span class="kw">extends</span> Model
+{
+    <span class="kw">use</span> HasFactory;
+
+    <span class="cm">// Tentukan nama tabel di database (opsional jika sama dengan nama model lowercase plural)</span>
+    <span class="kw">public</span> $table = <span class="str">'t_siswa'</span>;
+
+    <span class="cm">// Field yang bisa di-insert/update (mass assignment)</span>
+    <span class="kw">protected</span> $fillable = [
+        <span class="str">'nis'</span>,
+        <span class="str">'nama_lengkap'</span>,
+        <span class="str">'jenis_kelamin'</span>,
+        <span class="str">'golongan_darah'</span>,
+    ];
+}</pre>
+            </div>
+
+            <div class="info-box">
+                <i class="fa-solid fa-circle-info"></i>
+                <p>
+                    <strong>$table:</strong> Menentukan nama tabel di database (default: nama model + 's' lowercase).<br>
+                    <strong>$fillable:</strong> Field yang boleh di-set melalui mass assignment (create(), update()).<br>
+                    Tanpa $fillable, Laravel akan block semua assignment untuk keamanan.
+                </p>
+            </div>
+        </div>
+
+        <!-- SEC 3: RETRIEVE DATA -->
+        <div class="section-block" id="sec-3">
+            <h2><span class="sec-num">3</span> Retrieve Data dengan Eloquent</h2>
+
+            <h3>Modifikasi Controller  fungsi index()</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="kw">use</span> App\Models\<span class="fn">Siswa</span>;
+
+<span class="kw">public function</span> <span class="fn">index</span>()
+{
+    <span class="cm">// Menggunakan Facade DB</span>
+    <span class="cm">// $siswa = DB::table('t_siswa')->orderBy('nama_lengkap')->get();</span>
+
+    <span class="cm">// Menggunakan Eloquent Model</span>
+    $siswa = <span class="fn">Siswa</span>::<span class="fn">orderBy</span>(<span class="str">'nama_lengkap'</span>)-><span class="fn">get</span>();
+
+    <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'belajar'</span>, <span class="fn">compact</span>(<span class="str">'siswa'</span>));
+}</pre>
+            </div>
+
+            <table class="compare-table">
+                <thead><tr><th>Method</th><th>Fungsi</th><th>Contoh Eloquent</th></tr></thead>
+                <tbody>
+                    <tr><td>get()</td><td>Ambil semua data</td><td><code>Siswa::get()</code></td></tr>
+                    <tr><td>first()</td><td>Ambil data pertama</td><td><code>Siswa::first()</code></td></tr>
+                    <tr><td>find($id)</td><td>Cari by primary key</td><td><code>Siswa::find(1)</code></td></tr>
+                    <tr><td>where()</td><td>Filter dengan kondisi</td><td><code>Siswa::where('jk','L')->get()</code></td></tr>
+                    <tr><td>orderBy()</td><td>Urutkan data</td><td><code>Siswa::orderBy('nama')->get()</code></td></tr>
+                    <tr><td>limit()</td><td>Batasi jumlah hasil</td><td><code>Siswa::limit(10)->get()</code></td></tr>
+                </tbody>
+            </table>
+
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-file-code"></i> Contoh query dengan Eloquent</div>
+                    <img src="img/elo-img1.png" alt="Eloquent retrieve data" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- SEC 4: INSERT DATA -->
+        <div class="section-block" id="sec-4">
+            <h2><span class="sec-num">4</span> Insert Data dengan Eloquent  create()</h2>
+
+            <h3>Modifikasi Controller  fungsi store()</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="kw">public function</span> <span class="fn">store</span>(Request $request)
+{
+    <span class="cm">// Validasi</span>
+    $request-><span class="fn">validate</span>([
+        <span class="str">'nis'</span>           => <span class="str">'required|numeric'</span>,
+        <span class="str">'nama_lengkap'</span>  => <span class="str">'required'</span>,
+        <span class="str">'jenis_kelamin'</span> => <span class="str">'required'</span>,
+        <span class="str">'golongan_darah'</span> => <span class="str">'required'</span>,
+    ]);
+
+    <span class="cm">// Menggunakan Facade DB</span>
+    <span class="cm">// $input = $request->all();</span>
+    <span class="cm">// unset($input['_token']);</span>
+    <span class="cm">// $status = DB::table('t_siswa')->insert($input);</span>
+
+    <span class="cm">// Menggunakan Eloquent  JAUH LEBIH SEDERHANA!</span>
+    $status = <span class="fn">Siswa</span>::<span class="fn">create</span>($request-><span class="fn">all</span>());
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil ditambahkan'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa/create'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data gagal ditambahkan'</span>);
+    }
+}</pre>
+            </div>
+
+            <div class="info-box">
+                <i class="fa-solid fa-check"></i>
+                <p>
+                    <strong>Perbedaan signifikan:</strong> Dengan Eloquent, kita tidak perlu <code>unset($_token)</code>!
+                    Eloquent otomatis hanya insert field yang ada di <code>$fillable</code>.
+                    Method <code>create()</code> mengembalikan instance model yang baru dibuat.
+                </p>
+            </div>
+
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-file-code"></i> Contoh insert data dengan Eloquent</div>
+                    <img src="img/elo-img2.png" alt="Eloquent insert data" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- SEC 5: FIND & UPDATE -->
+        <div class="section-block" id="sec-5">
+            <h2><span class="sec-num">5</span> Find &amp; Update Data dengan find() dan update()</h2>
+
+            <h3>Modifikasi Controller  fungsi edit() dan update()</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="cm">// Edit  tampilkan form dengan data yang sudah ada</span>
+<span class="kw">public function</span> <span class="fn">edit</span>($id)
+{
+    <span class="cm">// find($id) mencari data berdasarkan primary key (id)</span>
+    $siswa = <span class="fn">Siswa</span>::<span class="fn">find</span>($id);
+
+    <span class="cm">// Jika tidak ditemukan, bisa menambahkan error handling</span>
+    <span class="kw">if</span> (!$siswa) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data tidak ditemukan'</span>);
+    }
+
+    <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'siswa.form'</span>, <span class="fn">compact</span>(<span class="str">'siswa'</span>));
+}
+
+<span class="cm">// Update  simpan perubahan data</span>
+<span class="kw">public function</span> <span class="fn">update</span>(Request $request, $id)
+{
+    <span class="cm">// Validasi</span>
+    $request-><span class="fn">validate</span>([
+        <span class="str">'nis'</span>           => <span class="str">'required|numeric'</span>,
+        <span class="str">'nama_lengkap'</span>  => <span class="str">'required'</span>,
+        <span class="str">'jenis_kelamin'</span> => <span class="str">'required'</span>,
+        <span class="str">'golongan_darah'</span> => <span class="str">'required'</span>,
+    ]);
+
+    <span class="cm">// Cari data berdasarkan id</span>
+    $siswa = <span class="fn">Siswa</span>::<span class="fn">find</span>($id);
+
+    <span class="cm">// Update dengan data baru</span>
+    $status = $siswa-><span class="fn">update</span>($request-><span class="fn">all</span>());
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil diubah'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa/' . $id . '/edit'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data gagal diubah'</span>);
+    }
+}</pre>
+            </div>
+
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-file-code"></i> Contoh find dan update dengan Eloquent</div>
+                    <img src="img/elo-img3.png" alt="Eloquent find and update" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- SEC 6: DELETE DATA -->
+        <div class="section-block" id="sec-6">
+            <h2><span class="sec-num">6</span> Delete Data dengan destroy()</h2>
+
+            <h3>Modifikasi Controller  fungsi destroy()</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="kw">public function</span> <span class="fn">destroy</span>($id)
+{
+    <span class="cm">// Cari data berdasarkan id</span>
+    $siswa = <span class="fn">Siswa</span>::<span class="fn">find</span>($id);
+
+    <span class="cm">// Jika data tidak ditemukan</span>
+    <span class="kw">if</span> (!$siswa) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data tidak ditemukan'</span>);
+    }
+
+    <span class="cm">// Delete data</span>
+    $status = $siswa-><span class="fn">delete</span>();
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil dihapus'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data gagal dihapus'</span>);
+    }
+}</pre>
+            </div>
+
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-file-code"></i> Contoh delete data dengan Eloquent</div>
+                    <img src="img/elo-img4.png" alt="Eloquent delete data" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- SEC 7: STUDI KASUS 1 -->
+        <div class="section-block" id="sec-7">
+            <h2><span class="sec-num">7</span> Studi Kasus 1  CRUD t_kelas dengan Eloquent</h2>
+            <div class="study-box">
+                <h4><i class="fa-solid fa-flask"></i> Studi Kasus 1</h4>
+                <p>Implementasikan CRUD (Create, Read, Edit, Delete) untuk tabel t_kelas menggunakan Eloquent Model.</p>
+            </div>
+
+            <h3>1. Buat Model Kelas</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">CMD</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <pre>php artisan make:model Kelas</pre>
+            </div>
+
+            <h3>2. Model Kelas.php</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  app/Models/Kelas.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Models;
+
+<span class="kw">use</span> Illuminate\Database\Eloquent\Model;
+
+<span class="kw">class</span> <span class="fn">Kelas</span> <span class="kw">extends</span> Model
+{
+    <span class="kw">public</span> $table = <span class="str">'t_kelas'</span>;
+
+    <span class="kw">protected</span> $fillable = [
+        <span class="str">'nama_kelas'</span>,
+        <span class="str">'jurusan'</span>,
+        <span class="str">'lokasi_ruangan'</span>,
+        <span class="str">'nama_wali_kelas'</span>,
+    ];
+}</pre>
+            </div>
+
+            <h3>3. KelasController dengan Eloquent</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  app/Http/Controllers/KelasController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Http\Controllers;
+
+<span class="kw">use</span> Illuminate\Http\Request;
+<span class="kw">use</span> Illuminate\Foundation\Validation\ValidatesRequests;
+<span class="kw">use</span> App\Models\<span class="fn">Kelas</span>;
+
+<span class="kw">class</span> <span class="fn">KelasController</span> <span class="kw">extends</span> Controller
+{
+    <span class="kw">use</span> ValidatesRequests;
+
+    <span class="kw">public function</span> <span class="fn">index</span>()
+    {
+        $data[<span class="str">'kelas'</span>] = <span class="fn">Kelas</span>::<span class="fn">orderBy</span>(<span class="str">'nama_kelas'</span>)-><span class="fn">get</span>();
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas'</span>, $data);
+    }
+
+    <span class="kw">public function</span> <span class="fn">create</span>()
+    {
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas.form'</span>);
+    }
+
+    <span class="kw">public function</span> <span class="fn">store</span>(Request $request)
+    {
+        $this-><span class="fn">validate</span>($request, [
+            <span class="str">'nama_kelas'</span>      => <span class="str">'required|min:3'</span>,
+            <span class="str">'jurusan'</span>         => <span class="str">'required'</span>,
+            <span class="str">'lokasi_ruangan'</span>  => <span class="str">'required'</span>,
+            <span class="str">'nama_wali_kelas'</span> => <span class="str">'required|min:3'</span>,
+        ]);
+
+        $status = <span class="fn">Kelas</span>::<span class="fn">create</span>($request-><span class="fn">all</span>());
+
+        <span class="kw">if</span> ($status) {
+            <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil ditambahkan'</span>);
+        }
+    }
+
+    <span class="kw">public function</span> <span class="fn">edit</span>($id)
+    {
+        $kelas = <span class="fn">Kelas</span>::<span class="fn">find</span>($id);
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas.form'</span>, <span class="fn">compact</span>(<span class="str">'kelas'</span>));
+    }
+
+    <span class="kw">public function</span> <span class="fn">update</span>(Request $request, $id)
+    {
+        $this-><span class="fn">validate</span>($request, [
+            <span class="str">'nama_kelas'</span>      => <span class="str">'required|min:3'</span>,
+            <span class="str">'jurusan'</span>         => <span class="str">'required'</span>,
+            <span class="str">'lokasi_ruangan'</span>  => <span class="str">'required'</span>,
+            <span class="str">'nama_wali_kelas'</span> => <span class="str">'required|min:3'</span>,
+        ]);
+
+        $kelas = <span class="fn">Kelas</span>::<span class="fn">find</span>($id);
+        $status = $kelas-><span class="fn">update</span>($request-><span class="fn">all</span>());
+
+        <span class="kw">if</span> ($status) {
+            <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil diubah'</span>);
+        }
+    }
+
+    <span class="kw">public function</span> <span class="fn">destroy</span>($id)
+    {
+        $kelas = <span class="fn">Kelas</span>::<span class="fn">find</span>($id);
+        $status = $kelas-><span class="fn">delete</span>();
+
+        <span class="kw">if</span> ($status) {
+            <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil dihapus'</span>);
+        }
+    }
+}</pre>
+            </div>
+        </div>
+        <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-code"></i> Tampilan Data Kelas</div>
+                    <img src="../assets/elo-crud-kelas.png" alt="Code comparison" loading="lazy">
+                </div>
+            </div>
+
+        <!-- SEC 8: STUDI KASUS 2 -->
+        <div class="section-block" id="sec-8">
+            <h2><span class="sec-num">8</span> Studi Kasus 2  CRUD Tabel Guru</h2>
+            <div class="study-box">
+                <h4><i class="fa-solid fa-flask"></i> Studi Kasus 2</h4>
+                <p>
+                    Buat tabel baru <code>guru</code> dengan field: nip, nama_guru, jenis_kelamin, alamat.
+                    Buat migration, model, controller, dan view untuk CRUD guru menggunakan Eloquent.
+                </p>
+            </div>
+
+            <h3>1. Buat Migration Guru</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">CMD</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <pre>php artisan make:model Guru -m</pre>
+            </div>
+
+            <h3>2. Model Guru.php</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  app/Models/Guru.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Models;
+
+<span class="kw">use</span> Illuminate\Database\Eloquent\Model;
+
+<span class="kw">class</span> <span class="fn">Guru</span> <span class="kw">extends</span> Model
+{
+    <span class="kw">protected</span> $table = <span class="str">'guru'</span>;
+
+    <span class="kw">protected</span> $fillable = [
+        <span class="str">'nip'</span>,
+        <span class="str">'nama_guru'</span>,
+        <span class="str">'jenis_kelamin'</span>,
+        <span class="str">'alamat'</span>,
+    ];
+}</pre>
+            </div>
+
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-database"></i> Contoh implementasi Guru Create</div>
+                    <img src="../assets/elo-crud-create.png" alt="Guru CRUD implementation" loading="lazy">
+                </div>
+            </div>
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-database"></i> Contoh implementasi Guru Edit</div>
+                    <img src="../assets/elo-crud-edit.png" alt="Guru CRUD implementation" loading="lazy">
+                </div>
+            </div>
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-database"></i> Contoh implementasi Guru Delete</div>
+                    <img src="../assets/elo-crud-delete.png" alt="Guru CRUD implementation" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- SEC 9: ELOQUENT VS DB FACADE -->
+        <div class="section-block" id="sec-9">
+            <h2><span class="sec-num">9</span> Perbedaan Signifikan: Eloquent vs DB Facade</h2>
+            <div class="study-box">
+                <h4><i class="fa-solid fa-flask"></i> Studi Kasus 3</h4>
+                <p>Jelaskan perbedaan signifikan antara penggunaan DB Facades dan Eloquent.</p>
+            </div>
+
+            <table class="compare-table">
+                <thead><tr><th>Aspek</th><th>DB Facade (Query Builder)</th><th>Eloquent ORM</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Tipe</strong></td><td>Query Builder (SQL-like)</td><td>Object-Relational Mapping (OOP)</td></tr>
+                    <tr><td><strong>Sintaks</strong></td><td><code>DB::table('siswa')->get()</code></td><td><code>Siswa::get()</code></td></tr>
+                    <tr><td><strong>Return Value</strong></td><td>Collection/Array</td><td>Model instance / Collection of Models</td></tr>
+                    <tr><td><strong>Penggunaan</strong></td><td>Langsung mirip SQL, procedural</td><td>Object-oriented, berbasis model</td></tr>
+                    <tr><td><strong>Insert Data</strong></td><td><code>DB::table('t')->insert($data)</code></td><td><code>Model::create($data)</code></td></tr>
+                    <tr><td><strong>Hapus _token</strong></td><td>Perlu <code>unset($input['_token'])</code></td><td>Otomatis, hanya $fillable field</td></tr>
+                    <tr><td><strong>Relasi</strong></td><td>Manual dengan JOIN</td><td>Built-in relationship methods</td></tr>
+                    <tr><td><strong>Kecepatan</strong></td><td>Sedikit lebih cepat untuk query sederhana</td><td>Fleksibel, ideal untuk aplikasi besar</td></tr>
+                    <tr><td><strong>Learning Curve</strong></td><td>Mudah dipelajari (mirip SQL)</td><td>Butuh waktu, tapi sangat powerful</td></tr>
+                </tbody>
+            </table>
+
+            <div class="info-box">
+                <i class="fa-solid fa-lightbulb"></i>
+                <p>
+                    <strong>Kesimpulan:</strong> Gunakan <strong>DB Facade</strong> untuk query cepat dan sederhana.
+                    Gunakan <strong>Eloquent</strong> untuk struktur kode yang teratur, relasi kompleks, dan aplikasi yang akan berkembang.
+                    Untuk proyek besar dan long-term, Eloquent akan menghemat waktu dan effort yang signifikan.
+                </p>
+            </div>
+
+            
+        </div>
+
+        <!-- SEC 10: ELOQUENT METHODS -->
+        <div class="section-block" id="sec-10">
+            <h2><span class="sec-num">10</span> Common Eloquent Methods</h2>
+            <table class="compare-table">
+                <thead><tr><th>Method</th><th>Deskripsi</th><th>Contoh</th></tr></thead>
+                <tbody>
+                    <tr><td>get()</td><td>Ambil semua records</td><td><code>Model::get()</code></td></tr>
+                    <tr><td>first()</td><td>Ambil record pertama</td><td><code>Model::first()</code></td></tr>
+                    <tr><td>find($id)</td><td>Cari by primary key</td><td><code>Model::find(1)</code></td></tr>
+                    <tr><td>findOrFail($id)</td><td>Cari atau throw exception</td><td><code>Model::findOrFail(1)</code></td></tr>
+                    <tr><td>where()</td><td>Filter dengan kondisi</td><td><code>Model::where('col','=','val')->get()</code></td></tr>
+                    <tr><td>create($data)</td><td>Insert record baru</td><td><code>Model::create(['col'=>'val'])</code></td></tr>
+                    <tr><td>update($data)</td><td>Update record</td><td><code>$model->update(['col'=>'new'])</code></td></tr>
+                    <tr><td>delete()</td><td>Delete record</td><td><code>$model->delete()</code></td></tr>
+                    <tr><td>count()</td><td>Hitung jumlah</td><td><code>Model::count()</code></td></tr>
+                    <tr><td>orderBy()</td><td>Urutkan data</td><td><code>Model::orderBy('col')->get()</code></td></tr>
+                    <tr><td>limit()</td><td>Batasi jumlah hasil</td><td><code>Model::limit(10)->get()</code></td></tr>
+                    <tr><td>with()</td><td>Eager load relasi</td><td><code>Model::with('relation')->get()</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SEC 11: KESIMPULAN -->
+        <div class="section-block" id="sec-11">
+            <h2><span class="sec-num">11</span> Kesimpulan</h2>
+            <div class="info-box">
+                <i class="fa-solid fa-check-circle"></i>
+                <p>
+                    Eloquent ORM mengubah cara kita berinteraksi dengan database dari SQL procedural menjadi object-oriented.
+                    Dengan Eloquent, code lebih clean, readable, dan mudah di-maintain. Fitur seperti mass assignment protection,
+                    automatic timestamp, dan relationship support membuat development lebih efisien untuk aplikasi skala besar.
+                </p>
+            </div>
+        </div>
+
+    </div><!-- /article-body -->
+</article>
+
+<aside class="sidebar">
+    <div class="sidebar-card">
+        <h4>Daftar Isi</h4>
+        <nav class="toc-list">
+            <a href="#sec-1">Eloquent &amp; ORM</a>
+            <a href="#sec-2">Creating Model</a>
+            <a href="#sec-3">Retrieve Data</a>
+            <a href="#sec-4">Insert Data</a>
+            <a href="#sec-5">Find &amp; Update</a>
+            <a href="#sec-6">Delete Data</a>
+            <a href="#sec-7">Studi Kasus 1</a>
+            <a href="#sec-8">Studi Kasus 2</a>
+            <a href="#sec-9">Eloquent Vs DB Facade</a>
+            <a href="#sec-10">Methods</a>
+            <a href="#sec-11">Kesimpulan</a>
+        </nav>
+    </div>
+    
+    <a href="create-data.html" style="color:inherit;">
+        <div class="sidebar-card next-card">
+            <div class="next-card-inner">
+                <p class="next-label">Artikel Sebelumnya</p>
+                <p class="next-title">Create Data with Facade DB</p>
+            </div>
+            <i class="fa-solid fa-arrow-left"></i>
+        </div>
+    </a>
+    <a href="laravel-api.html" style="color:inherit">
+        <div class="sidebar-card next-card">
+            <div><p class="next-label">Artikel Selanjutnya</p><p class="next-title">Laravel API</p></div>
+            <i class="fa-solid fa-arrow-right"></i>
+        </div>
+    </a>
+</aside>
+
+</div>
+
+<footer class="footer">
+    <p>© 2026 Bayu Dev. All rights reserved.</p>
+</footer>
+
+<script>
+function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 2000);
+    });
+}
+const sections = document.querySelectorAll('[id^="sec-"]');
+const tocLinks  = document.querySelectorAll('.toc-list a');
+const observer  = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.remove('active'));
+            const active = document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);
+            if (active) active.classList.add('active');
+        }
+    });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

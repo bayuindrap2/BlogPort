@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Framework Laravel Part 1 — Bayu Dev</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/framework-laravel-part1.css" />
+
+</head>
+<body>
+
+<div class="blur-a"></div>
+<div class="blur-b"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="../index.html" class="logo">Bayu Dev.</a>
+    <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+    </ul>
+</nav>
+
+<!-- PAGE WRAP -->
+<div class="page-wrap">
+
+    <!-- ===== ARTICLE ===== -->
+    <article class="fade-up">
+
+        <a href="../blog.html" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Blog
+        </a>
+
+        <!-- HEADER -->
+        <header class="article-header">
+            <div class="article-meta">
+                <span class="cat-badge">Laravel</span>
+                <span class="dot">·</span>
+                <span class="article-date">13 September 2025</span>
+                <span class="dot">·</span>
+                <span class="read-time"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>10 menit baca</span>
+            </div>
+
+            <h1 class="article-title">
+                Framework <span>Laravel</span> 
+            </h1>
+
+            <p class="article-desc">
+                Pengenalan dasar framework Laravel mulai dari instalasi,
+                struktur folder, routing, hingga konsep MVC.
+            </p>
+        </header>
+
+        <div class="divider"></div>
+
+        <!-- BODY -->
+        <div class="article-body">
+
+            <!-- 1. APA ITU FRAMEWORK -->
+            <div class="section-block" id="sec-1">
+                <h2><span class="sec-num">1</span> Apa itu Framework?</h2>
+                <p>
+                    Framework dalam bahasa Indonesia berarti <strong style="color:var(--text)">Kerangka Kerja</strong>,
+                    biasa kita kenal dengan istilah lain Blueprint, Template, dan lain-lain.
+                    Salah satu contoh implementasi framework adalah desain rumah di komplek perumahan
+                    yang biasanya memiliki struktur bangunan yang sama.
+                </p>
+                <div class="info-box">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <p>
+                        Framework adalah sebuah software untuk memudahkan para programmer membuat aplikasi atau web
+                        yang isinya adalah berbagai fungsi, plugin, dan konsep sehingga membentuk suatu sistem tertentu.
+                        Dengan menggunakan framework, sebuah aplikasi akan tersusun dan terstruktur dengan rapi.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. FRAMEWORK PHP -->
+            <div class="section-block" id="sec-2">
+                <h2><span class="sec-num">2</span> Framework PHP</h2>
+                <p>Ada banyak framework PHP yang populer digunakan saat ini, di antaranya:</p>
+                <ul class="content-list">
+                    <li><strong>Laravel</strong>  Framework PHP paling populer, berbasis MVC, elegant dan ekspresif.</li>
+                    <li><strong>CodeIgniter</strong>  Ringan dan mudah dipelajari untuk pemula.</li>
+                    <li><strong>Symfony</strong> Enterprise-grade, sangat powerful dan fleksibel.</li>
+                    <li><strong>Yii</strong>  Performant dan cocok untuk aplikasi berskala besar.</li>
+                    <li><strong>Slim</strong>  Micro-framework ringan untuk API dan aplikasi kecil.</li>
+                </ul>
+            </div>
+
+            <!-- 3. KONSEP MVC -->
+            <div class="section-block" id="sec-3">
+                <h2><span class="sec-num">3</span> Konsep MVC</h2>
+                <p>
+                    <strong style="color:var(--text)">Model-View-Controller (MVC)</strong> adalah sebuah metode untuk membuat sebuah aplikasi
+                    dengan memisahkan data, tampilan, dan cara memprosesnya. Dalam implementasinya,
+                    kebanyakan framework web berbasis arsitektur MVC.
+                </p>
+
+                <div class="mvc-diagram">
+                    <div class="mvc-box">
+                        <i class="fa-solid fa-database"></i>
+                        <h4>Model</h4>
+                        <p>Mengelola data dan logika bisnis. Berinteraksi langsung dengan database.</p>
+                    </div>
+                    <div class="mvc-box">
+                        <i class="fa-solid fa-eye"></i>
+                        <h4>View</h4>
+                        <p>Tampilan antarmuka pengguna. Menampilkan data yang dikirim dari controller.</p>
+                    </div>
+                    <div class="mvc-box">
+                        <i class="fa-solid fa-gears"></i>
+                        <h4>Controller</h4>
+                        <p>Perantara antara Model dan View. Memproses request dari pengguna.</p>
+                    </div>
+                </div>
+
+                <h3>MVC di PHP Native vs Laravel</h3>
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>Komponen</th>
+                            <th>PHP Native</th>
+                            <th>Laravel</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Model</td>
+                            <td>library.php</td>
+                            <td>app/Models/*.php</td>
+                        </tr>
+                        <tr>
+                            <td>View</td>
+                            <td>v_index.php, v_tambah.php</td>
+                            <td>resources/views/*.blade.php</td>
+                        </tr>
+                        <tr>
+                            <td>Controller</td>
+                            <td>index.php, tambah.php, edit.php</td>
+                            <td>app/Http/Controllers/*.php</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 4. APA ITU LARAVEL -->
+            <div class="section-block" id="sec-4">
+                <h2><span class="sec-num">4</span> Apa itu Laravel?</h2>
+                <p>
+                    Laravel adalah framework PHP MVC yang dikembangkan oleh
+                    <strong style="color:var(--text)">Taylor Otwell</strong> pada tahun 2011.
+                    Saat ini Laravel telah mencapai versi 11 dengan slogan:
+                </p>
+                <div class="info-box">
+                    <i class="fa-solid fa-quote-left"></i>
+                    <p style="color:var(--accentlt); font-style:italic; font-size:1rem;">
+                        "PHP THAT DOESN'T HURT. CODE HAPPY & ENJOY THE FRESH AIR."
+                    </p>
+                </div>
+                <p>
+                    Laravel membuat pemrograman PHP menjadi menyenangkan dan mudah karena
+                    banyak sekali fitur bawaan yang sangat membantu dalam menulis kode.
+                </p>
+
+                <h3>Fitur Unggulan Laravel</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <i class="fa-solid fa-terminal"></i>
+                        <h4>Artisan CLI</h4>
+                        <p>Command line tool untuk membuat migration, controller, model, seeder, dan masih banyak lagi.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-route"></i>
+                        <h4>RESTful Routing</h4>
+                        <p>Cara modern mengelola request GET, POST, PUT, PATCH, DELETE dengan sintaks yang bersih.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-brands fa-php"></i>
+                        <h4>Composer</h4>
+                        <p>Dependency manager PHP untuk menggunakan library dari packagist.org dengan mudah.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-code"></i>
+                        <h4>Blade Template</h4>
+                        <p>Template engine bawaan Laravel yang memudahkan penggabungan kode PHP di dalam HTML.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-database"></i>
+                        <h4>Database Migration</h4>
+                        <p>Menjaga histori perubahan database (CREATE, ALTER, DROP) secara terstruktur.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <h4>Eloquent ORM</h4>
+                        <p>Penulisan query database menggunakan konsep OOP yang elegan dan ekspresif.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. INSTALASI -->
+            <div class="section-block" id="sec-5">
+                <h2><span class="sec-num">5</span> Persiapan & Instalasi</h2>
+
+                <h3>Persiapan</h3>
+                <ul class="content-list">
+                    <li>Pastikan versi PHP di komputer di atas 7.1 cek di <strong>http://localhost/dashboard/phpinfo.php</strong></li>
+                    <li>Install Composer dari <strong>https://getcomposer.org/Composer-Setup.exe</strong></li>
+                </ul>
+
+                <h3>Instalasi via Composer</h3>
+                <p>Buka CMD, masuk ke folder <code style="font-family:'Fira Code',monospace; color:var(--accentlt); background:rgba(29,185,84,0.08); padding:2px 8px; border-radius:6px;">htdocs</code>, lalu jalankan perintah berikut:</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">CMD / Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>composer create-project laravel/laravel <span class="str">&lt;namaProject&gt;</span></pre>
+                </div>
+
+                <div class="info-box">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <p>Jika <code style="font-family:'Fira Code',monospace; color:var(--accentlt);">&lt;namaProject&gt;</code> dikosongkan, nama folder menjadi default <code style="font-family:'Fira Code',monospace; color:var(--accentlt);">/laravel</code>.</p>
+                </div>
+
+                <h3>Akses di Browser</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">URL</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>http://localhost/<span class="str">namaProject</span>/public</pre>
+                </div>
+            </div>
+
+            <!-- 6. STRUKTUR FOLDER -->
+            <div class="section-block" id="sec-6">
+                <h2><span class="sec-num">6</span> Struktur Folder Laravel</h2>
+
+                <div class="folder-tree">
+<span class="folder">📁 namaProject/</span><br>
+
+├── <span class="file">.env</span>
+<span class="cm">← konfigurasi environment (database, dll)</span><br>
+
+├── <span class="file">composer.json</span>
+<span class="cm">← daftar dependency project</span><br>
+
+├── <span class="folder">📁 app/</span><br>
+│&nbsp;&nbsp;&nbsp;├── <span class="folder">📁 Models/</span>
+<span class="cm">← file Model</span><br>
+
+│&nbsp;&nbsp;&nbsp;└── <span class="folder">📁 Http/Controllers/</span>
+<span class="cm">← file Controller</span><br>
+
+├── <span class="folder">📁 config/</span>
+<span class="cm">← konfigurasi aplikasi</span><br>
+
+├── <span class="folder">📁 database/</span><br>
+│&nbsp;&nbsp;&nbsp;├── <span class="folder">📁 migrations/</span>
+<span class="cm">← file migrasi database</span><br>
+
+│&nbsp;&nbsp;&nbsp;└── <span class="folder">📁 seeders/</span>
+<span class="cm">← data dummy database</span><br>
+
+├── <span class="folder">📁 public/</span>
+<span class="cm">← file publik (CSS, JS, gambar)</span><br>
+
+│&nbsp;&nbsp;&nbsp;└── <span class="file">favicon.ico</span><br>
+
+└── <span class="folder">📁 resources/</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="folder">📁 views/</span>
+<span class="cm">← file Blade template</span><br>
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="file">welcome.blade.php</span>
+</div>
+
+                <ul class="content-list">
+                    <li><strong>.env</strong>  File konfigurasi environment local (database, app key, dll).</li>
+                    <li><strong>app/Models</strong>  Menyimpan file Model untuk interaksi dengan database.</li>
+                    <li><strong>app/Http/Controllers</strong>  Menyimpan file Controller.</li>
+                    <li><strong>database/migrations</strong>  Histori perubahan struktur database.</li>
+                    <li><strong>public</strong>  File yang bisa diakses publik (CSS, JS, gambar upload).</li>
+                    <li><strong>resources/views</strong>  File tampilan menggunakan Blade template engine.</li>
+                    <li><strong>routes/web.php</strong>  Semua definisi route aplikasi.</li>
+                </ul>
+            </div>
+
+            <!-- 7. ROUTING -->
+            <div class="section-block" id="sec-7">
+                <h2><span class="sec-num">7</span> Routing di Laravel</h2>
+                <p>
+                    Route didefinisikan di file <code style="font-family:'Fira Code',monospace; color:var(--accentlt); background:rgba(29,185,84,0.08); padding:2px 8px; border-radius:6px;">routes/web.php</code>.
+                    Pengguna mengakses URL, Laravel mencocokkan dengan route, lalu menjalankan fungsi atau controller yang sesuai.
+                </p>
+
+                <h3>Bentuk Umum Penulisan Route</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">PHP  routes/web.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="cm">// Bentuk umum</span>
+<span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/nama-route'</span><span class="pn">, function () {</span>
+    <span class="kw">return</span> <span class="str">'Hello World'</span><span class="pn">;</span>
+<span class="pn">});</span>
+
+<span class="cm">// Memanggil view</span>
+<span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/home'</span><span class="pn">, function () {</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'home'</span><span class="pn">);</span>
+<span class="pn">});</span></pre>
+                </div>
+
+                <ul class="content-list">
+                    <li>Nama route tidak boleh menggunakan simbol <strong>!@#$%^&amp;*()</strong></li>
+                    <li>Tidak boleh mengandung spasi gunakan <strong>dash (-)</strong> sebagai pengganti</li>
+                </ul>
+
+                <h3>Mengirim Data ke View</h3>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">Cara 1 — Array Asosiatif</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/profil'</span><span class="pn">, function () {</span>
+    <span class="pn">$data[</span><span class="str">'nama'</span><span class="pn">] =</span> <span class="str">'Bayu'</span><span class="pn">;</span>
+    <span class="pn">$data[</span><span class="str">'jk'</span><span class="pn">]   =</span> <span class="str">'Laki-laki'</span><span class="pn">;</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'profil'</span><span class="pn">, $data);</span>
+<span class="pn">});</span></pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">Cara 2 — compact()</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/profil'</span><span class="pn">, function () {</span>
+    <span class="pn">$nama =</span> <span class="str">'Bayu'</span><span class="pn">;</span>
+    <span class="pn">$jk   =</span> <span class="str">'Laki-laki'</span><span class="pn">;</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'profil'</span><span class="pn">,</span> <span class="fn">compact</span><span class="pn">(</span><span class="str">'nama'</span><span class="pn">,</span> <span class="str">'jk'</span><span class="pn">));</span>
+<span class="pn">});</span></pre>
+                </div>
+
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>Aspek</th>
+                            <th>Cara 1 (Array)</th>
+                            <th>Cara 2 (compact)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Struktur</td>
+                            <td>Data dikumpulkan dalam satu array asosiatif</td>
+                            <td>Variabel terpisah, diubah ke array oleh compact()</td>
+                        </tr>
+                        <tr>
+                            <td>Kelebihan</td>
+                            <td>Cocok untuk banyak data, terstruktur</td>
+                            <td>Lebih ringkas dan mudah dibaca</td>
+                        </tr>
+                        <tr>
+                            <td>Kekurangan</td>
+                            <td>Agak verbose untuk sedikit variabel</td>
+                            <td>Rawan typo di string compact()</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 8. STUDI KASUS -->
+            <div class="section-block" id="sec-8">
+                <h2><span class="sec-num">8</span> Studi Kasus</h2>
+
+                <!-- ── STUDI KASUS 1 ── -->
+                <div class="study-box">
+                    <h4><i class="fa-solid fa-flask"></i> Studi Kasus 1</h4>
+                    <p>Buat 3 route berbeda (bebas) dengan tipe GET berdasarkan bentuk umum penulisan Routes.</p>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">routes/web.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="pn">&lt;?</span><span class="kw">php</span>
+
+<span class="kw">use</span> Illuminate\Support\Facades\<span class="fn">Route</span><span class="pn">;</span>
+
+<span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/'</span><span class="pn">, function () {</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'welcome'</span><span class="pn">);</span>
+<span class="pn">});</span>
+
+<span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/home'</span><span class="pn">, function () {</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'home'</span><span class="pn">);</span>
+<span class="pn">});</span>
+
+<span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/profil'</span><span class="pn">, function () {</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'profil'</span><span class="pn">);</span>
+<span class="pn">});</span>
+
+<span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/kontak'</span><span class="pn">, function () {</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'kontak'</span><span class="pn">);</span>
+<span class="pn">});</span></pre>
+                </div>
+
+                <!-- ── STUDI KASUS 2 ── -->
+                <div class="study-box">
+                    <h4><i class="fa-solid fa-flask"></i> Studi Kasus 2</h4>
+                    <p>Buat 3 views berbeda (bebas) dan panggil view tersebut menggunakan routes yang sudah dibuat di Studi Kasus 1.</p>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">resources/views/home.blade.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="pn">&lt;!</span><span class="kw">DOCTYPE html</span><span class="pn">&gt;</span>
+<span class="pn">&lt;</span><span class="kw">html</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;</span><span class="kw">head</span><span class="pn">&gt;&lt;</span><span class="kw">title</span><span class="pn">&gt;</span>Home<span class="pn">&lt;/</span><span class="kw">title</span><span class="pn">&gt;&lt;/</span><span class="kw">head</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;</span><span class="kw">body</span><span class="pn">&gt;</span>
+        <span class="pn">&lt;</span><span class="kw">h1</span> <span class="str">style</span><span class="pn">=</span><span class="str">"color: blue;"</span><span class="pn">&gt;</span>Selamat datang di halaman Home!<span class="pn">&lt;/</span><span class="kw">h1</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;/</span><span class="kw">body</span><span class="pn">&gt;</span>
+<span class="pn">&lt;/</span><span class="kw">html</span><span class="pn">&gt;</span></pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">resources/views/profil.blade.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="pn">&lt;!</span><span class="kw">DOCTYPE html</span><span class="pn">&gt;</span>
+<span class="pn">&lt;</span><span class="kw">html</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;</span><span class="kw">head</span><span class="pn">&gt;&lt;</span><span class="kw">title</span><span class="pn">&gt;</span>Profil<span class="pn">&lt;/</span><span class="kw">title</span><span class="pn">&gt;&lt;/</span><span class="kw">head</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;</span><span class="kw">body</span><span class="pn">&gt;</span>
+        <span class="pn">&lt;</span><span class="kw">h1</span> <span class="str">style</span><span class="pn">=</span><span class="str">"color: green;"</span><span class="pn">&gt;</span>Ini adalah halaman Profil.<span class="pn">&lt;/</span><span class="kw">h1</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;/</span><span class="kw">body</span><span class="pn">&gt;</span>
+<span class="pn">&lt;/</span><span class="kw">html</span><span class="pn">&gt;</span></pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">resources/views/kontak.blade.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="pn">&lt;!</span><span class="kw">DOCTYPE html</span><span class="pn">&gt;</span>
+<span class="pn">&lt;</span><span class="kw">html</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;</span><span class="kw">head</span><span class="pn">&gt;&lt;</span><span class="kw">title</span><span class="pn">&gt;</span>Kontak<span class="pn">&lt;/</span><span class="kw">title</span><span class="pn">&gt;&lt;/</span><span class="kw">head</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;</span><span class="kw">body</span><span class="pn">&gt;</span>
+        <span class="pn">&lt;</span><span class="kw">h1</span> <span class="str">style</span><span class="pn">=</span><span class="str">"color: red;"</span><span class="pn">&gt;</span>Silakan hubungi kami melalui halaman Kontak.<span class="pn">&lt;/</span><span class="kw">h1</span><span class="pn">&gt;</span>
+    <span class="pn">&lt;/</span><span class="kw">body</span><span class="pn">&gt;</span>
+<span class="pn">&lt;/</span><span class="kw">html</span><span class="pn">&gt;</span></pre>
+                </div>
+
+                <p style="font-size:0.85rem; color:var(--accentlt); font-weight:600; margin-top:4px;">Hasil di Browser:</p>
+
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="result-label"><i class="fa-solid fa-globe"></i> localhost/laraveluhuy/public/home</div>
+                        <img src="../assets/hasil-home.png" alt="Hasil halaman home" >
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label"><i class="fa-solid fa-globe"></i> localhost/laraveluhuy/public/profil</div>
+                        <img src="../assets/hasil-profil.png" alt="Hasil halaman profil" >
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label"><i class="fa-solid fa-globe"></i> localhost/laraveluhuy/public/kontak</div>
+                        <img src="../assets/hasil-kontak.png" alt="Hasil halaman kontak" >
+                    </div>
+                </div>
+
+                <!-- ── STUDI KASUS 3 ── -->
+                <div class="study-box">
+                    <h4><i class="fa-solid fa-flask"></i> Studi Kasus 3</h4>
+                    <p>Analisis cara mengirim data ke view menggunakan cara 1 dan cara 2. Apa perbedaannya? Dimana letak perbedaannya? Apa kekurangan dan kelebihan masing-masing cara tersebut?</p>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">Cara 1 — Array Asosiatif</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/belajar'</span><span class="pn">, function () {</span>
+    <span class="pn">$data[</span><span class="str">'nama'</span><span class="pn">] =</span> <span class="str">"Fajar"</span><span class="pn">;</span>
+    <span class="pn">$data[</span><span class="str">'jk'</span><span class="pn">]   =</span> <span class="str">"Laki-laki"</span><span class="pn">;</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'belajar'</span><span class="pn">, $data);</span>
+<span class="pn">});</span></pre>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">Cara 2 — compact()</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><span class="kw">Route</span><span class="pn">::</span><span class="fn">get</span><span class="pn">(</span><span class="str">'/belajar'</span><span class="pn">, function () {</span>
+    <span class="pn">$nama =</span> <span class="str">"Fajar"</span><span class="pn">;</span>
+    <span class="pn">$jk   =</span> <span class="str">"Laki-laki"</span><span class="pn">;</span>
+    <span class="kw">return</span> <span class="fn">view</span><span class="pn">(</span><span class="str">'belajar'</span><span class="pn">,</span> <span class="fn">compact</span><span class="pn">(</span><span class="str">'nama'</span><span class="pn">,</span> <span class="str">'jk'</span><span class="pn">));</span>
+<span class="pn">});</span></pre>
+                </div>
+
+                <table class="compare-table">
+                    <thead>
+                        <tr><th>Aspek</th><th>Cara 1 (Array Asosiatif)</th><th>Cara 2 (compact)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cara kerja</td>
+                            <td>Data dikumpulkan dalam satu variabel array <code style="font-family:'Fira Code',monospace;color:var(--accentlt);">$data</code>, lalu dikirim ke view</td>
+                            <td>Variabel dibuat terpisah, lalu <code style="font-family:'Fira Code',monospace;color:var(--accentlt);">compact()</code> otomatis mengubahnya jadi array asosiatif</td>
+                        </tr>
+                        <tr>
+                            <td>Kelebihan</td>
+                            <td>Cocok untuk banyak data, lebih terstruktur karena semua tersimpan di 1 variabel</td>
+                            <td>Lebih ringkas dan mudah dibaca, tidak perlu manual assign ke array</td>
+                        </tr>
+                        <tr>
+                            <td>Kekurangan</td>
+                            <td>Kodenya lebih panjang, kurang ringkas untuk sedikit variabel</td>
+                            <td>Rawan typo di nama string dalam <code style="font-family:'Fira Code',monospace;color:var(--accentlt);">compact()</code>, bisa error jika variabel tidak ada</td>
+                        </tr>
+                        <tr>
+                            <td>Hasil di view</td>
+                            <td colspan="2" style="text-align:center; color:var(--accentlt);">Sama persis — kedua cara menghasilkan variabel yang bisa diakses langsung di view</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <i class="fa-solid fa-check-circle" style="color:var(--accentlt);"></i>
+                    <p>
+                        <strong style="color:var(--text)">Perbedaan utama:</strong>
+                        Cara 1 menampung data dalam array terlebih dahulu, sedangkan Cara 2 menampung di variabel terpisah lalu diubah menjadi array oleh <code style="font-family:'Fira Code',monospace;color:var(--accentlt);">compact()</code>.
+                        Hasilnya identik di view, perbedaannya hanya di gaya penulisan kode.
+                    </p>
+                </div>
+            </div>
+
+        </div><!-- /article-body -->
+    </article>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+
+        <!-- Table of Contents -->
+        <div class="sidebar-card">
+            <h4>Daftar Isi</h4>
+            <nav class="toc-list">
+                <a href="#sec-1">Apa itu Framework?</a>
+                <a href="#sec-2">Framework PHP</a>
+                <a href="#sec-3">Konsep MVC</a>
+                <a href="#sec-4">Apa itu Laravel?</a>
+                <a href="#sec-5">Persiapan & Instalasi</a>
+                <a href="#sec-6">Struktur Folder</a>
+                <a href="#sec-7">Routing di Laravel</a>
+                <a href="#sec-8">Studi Kasus</a>
+            </nav>
+        </div>
+
+        
+
+        <!-- Next Article -->
+        <a href="laravel-migration.html" style="color:inherit;">
+            <div class="sidebar-card next-card">
+                <div class="next-card-inner">
+                    <p class="next-label">Artikel Selanjutnya</p>
+                    <p class="next-title">Laravel Database Migration</p>
+                </div>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+
+    </aside>
+
+</div><!-- /page-wrap -->
+
+<!-- FOOTER -->
+<footer class="footer">
+    <p>© 2026 Bayu Dev. All rights reserved.</p>
+</footer>
+
+<script>
+// Copy code button
+function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        btn.style.color = 'var(--accent)';
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+            btn.style.color = '';
+        }, 2000);
+    });
+}
+
+// TOC active highlight on scroll
+const sections = document.querySelectorAll('[id^="sec-"]');
+const tocLinks  = document.querySelectorAll('.toc-list a');
+
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.remove('active'));
+            const active = document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);
+            if (active) active.classList.add('active');
+        }
+    });
+}, { rootMargin: '-20% 0px -70% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>

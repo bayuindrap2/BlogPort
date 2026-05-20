@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel: Edit & Delete Data  Bayu Dev</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+        <link rel="stylesheet" href="css/edit-delete.css" />
+
+</head>
+<body>
+<div class="blur-a"></div>
+<div class="blur-b"></div>
+
+<nav class="navbar">
+    <a href="../index.html" class="logo">Bayu Dev.</a>
+    <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+<article class="fade-up">
+
+<a href="../blog.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Blog</a>
+
+<header class="article-header">
+    <div class="article-meta">
+        <span class="cat-badge">CRUD</span>
+        <span class="dot">·</span>
+        <span class="article-date">10 Oktober 2025</span>
+        <span class="dot">·</span>
+        <span class="read-time"><i class="fa-regular fa-clock" style="margin-right:4px"></i>14 menit baca</span>
+    </div>
+    <h1 class="article-title">Laravel: <span>Edit &amp; Delete Data</span> with Facade DB</h1>
+    <p class="article-desc">Melengkapi fitur CRUD dengan implementasi Edit (update) dan Delete (destroy) menggunakan Facade DB, Route PATCH &amp; DELETE, method spoofing @method, serta old() dengan default value untuk pre-fill form edit.</p>
+</header>
+
+<div class="divider"></div>
+<div class="article-body">
+
+<!-- SEC 1: OVERVIEW -->
+<div class="section-block" id="sec-1">
+    <h2><span class="sec-num">1</span> Overview  Lengkapi CRUD</h2>
+    <p>Setelah Create Data di sesi sebelumnya, sekarang kita tambahkan 2 operasi terakhir CRUD: <strong>Update</strong> dan <strong>Delete</strong>.</p>
+    <table class="compare-table">
+        <thead><tr><th>Method HTTP</th><th>Route</th><th>Fungsi Controller</th><th>Kegunaan</th></tr></thead>
+        <tbody>
+            <tr><td><span class="method get">GET</span></td><td>/siswa/edit/{id}</td><td>edit()</td><td>Tampilkan form edit dengan data yang ada</td></tr>
+            <tr><td><span class="method patch">PATCH</span></td><td>/siswa/{id}</td><td>update()</td><td>Proses simpan perubahan data</td></tr>
+            <tr><td><span class="method delete">DELETE</span></td><td>/siswa/{id}</td><td>destroy()</td><td>Hapus data berdasarkan ID</td></tr>
+        </tbody>
+    </table>
+    <div class="info-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <p>HTML form hanya mendukung method GET dan POST. Untuk menggunakan PATCH dan DELETE di Laravel, kita perlu <strong>method spoofing</strong> dengan <code>@method('PATCH')</code> atau <code>@method('DELETE')</code> di dalam form.</p>
+    </div>
+</div>
+
+<!-- SEC 2: ROUTE SETUP -->
+<div class="section-block" id="sec-2">
+    <h2><span class="sec-num">2</span> Setup Route  Edit &amp; Delete</h2>
+    <p>Tambahkan 3 route baru di <code>routes/web.php</code> untuk fitur edit dan delete:</p>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  routes/web.php (lengkap)</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">use</span> App\Http\Controllers\<span class="fn">SiswaController</span>;
+
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/siswa'</span>,          [SiswaController::<span class="kw">class</span>, <span class="str">'index'</span>]);   <span class="cm">// Read</span>
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/siswa/create'</span>,   [SiswaController::<span class="kw">class</span>, <span class="str">'create'</span>]);  <span class="cm">// Create form</span>
+<span class="kw">Route</span>::<span class="fn">post</span>(<span class="str">'/siswa'</span>,         [SiswaController::<span class="kw">class</span>, <span class="str">'store'</span>]);   <span class="cm">// Store</span>
+<span class="hl"><span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/siswa/edit/{id}'</span>, [SiswaController::<span class="kw">class</span>, <span class="str">'edit'</span>]);    <span class="cm">// Edit form</span></span>
+<span class="hl"><span class="kw">Route</span>::<span class="fn">patch</span>(<span class="str">'/siswa/{id}'</span>,   [SiswaController::<span class="kw">class</span>, <span class="str">'update'</span>]);  <span class="cm">// Update</span></span>
+<span class="hl"><span class="kw">Route</span>::<span class="fn">delete</span>(<span class="str">'/siswa/{id}'</span>, [SiswaController::<span class="kw">class</span>, <span class="str">'destroy'</span>]); <span class="cm">// Delete</span></span></pre>
+    </div>
+    <p><code>{id}</code> adalah parameter dinamis yang diteruskan ke fungsi controller sebagai argumen <code>$id</code>.</p>
+</div>
+
+<!-- SEC 3: EDIT DATA -->
+<div class="section-block" id="sec-3">
+    <h2><span class="sec-num">3</span> Edit Data  Fungsi edit()</h2>
+
+    <h3>Tambah Link Edit di View belajar.blade.php</h3>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">Blade  belajar.blade.php (tambah kolom Aksi)</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;table border=&quot;1&quot;&gt;
+    &lt;tr&gt;
+        &lt;td&gt;No&lt;/td&gt;
+        &lt;td&gt;Nama Lengkap&lt;/td&gt;
+        &lt;td&gt;Jenis Kelamin&lt;/td&gt;
+        &lt;td&gt;Golongan Darah&lt;/td&gt;
+        <span class="hl">&lt;td&gt;Aksi&lt;/td&gt;</span>
+    &lt;/tr&gt;
+    <span class="bl">@foreach</span> ($siswa as $row)
+    &lt;tr&gt;
+        &lt;td&gt;<span class="bl">{{ isset($i) ? ++$i : $i = 1 }}</span>&lt;/td&gt;
+        &lt;td&gt;<span class="bl">{{ $row-&gt;nama_lengkap }}</span>&lt;/td&gt;
+        &lt;td&gt;<span class="bl">{{ $row-&gt;jk }}</span>&lt;/td&gt;
+        &lt;td&gt;<span class="bl">{{ $row-&gt;golongan_darah }}</span>&lt;/td&gt;
+        <span class="hl">&lt;td&gt;
+            &lt;a href=&quot;<span class="bl">{{ url('/siswa/edit/' . $row-&gt;id) }}</span>&quot;&gt;Edit&lt;/a&gt;
+        &lt;/td&gt;</span>
+    &lt;/tr&gt;
+    <span class="bl">@endforeach</span>
+&lt;/table&gt;</pre>
+    </div>
+
+    <h3>Fungsi edit() di SiswaController</h3>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  SiswaController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">edit</span>($id)
+{
+    <span class="cm">// Cari data siswa berdasarkan primary key $id</span>
+    $siswa = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)-><span class="fn">find</span>($id);
+
+    <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'siswa.form'</span>, <span class="fn">compact</span>(<span class="str">'siswa'</span>));
+}</pre>
+    </div>
+    <div class="info-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <p><code>DB::table('t_siswa')->find($id)</code> adalah cara cepat mencari satu baris data berdasarkan primary key. Sama dengan <code>->where('id', $id)->first()</code>.</p>
+    </div>
+</div>
+
+<!-- SEC 4: OLD() PART 2 -->
+<div class="section-block" id="sec-4">
+    <h2><span class="sec-num">4</span> old() Part 2  Default Value untuk Form Edit</h2>
+    <p>Pada Create Data, <code>old('field')</code> dipakai untuk mengembalikan input sebelumnya saat validasi gagal. Untuk form Edit, kita tambahkan parameter kedua sebagai <strong>default value</strong>  yaitu data yang sudah ada di database:</p>
+    <div class="info-box">
+        <i class="fa-solid fa-lightbulb"></i>
+        <p>
+            <strong>Sintaks:</strong> <code>old('nama_field', $data->kolom)</code><br>
+            Laravel akan menggunakan <code>$data->kolom</code> sebagai nilai awal input, <em>kecuali</em> jika ada nilai dari input sebelumnya (misalnya setelah validasi gagal, yang dipakai tetap hasil input pengguna).
+        </p>
+    </div>
+
+    <h3>Form Edit  siswa/form.blade.php (update dengan old() + default)</h3>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">Blade  resources/views/siswa/form.blade.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Form Siswa&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;<span class="bl">{{ asset('css/form_siswa.css') }}</span>&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    <span class="bl">@if</span> ($errors-&gt;any())
+        &lt;div class=&quot;alert alert-danger&quot;&gt;
+            &lt;strong&gt;Perhatian!&lt;/strong&gt;
+            &lt;ul&gt;<span class="bl">@foreach</span> ($errors-&gt;all() as $e)&lt;li&gt;<span class="bl">{{ $e }}</span>&lt;/li&gt;<span class="bl">@endforeach</span>&lt;/ul&gt;
+        &lt;/div&gt;
+    <span class="bl">@endif</span>
+
+    &lt;h1&gt;Form Siswa&lt;/h1&gt;
+
+    <span class="cm">&lt;!--
+        Jika $siswa ada = mode EDIT → pakai action update + @method PATCH
+        Jika tidak ada   = mode CREATE → pakai action store biasa
+    --&gt;</span>
+    <span class="bl">@if</span> (isset($siswa))
+        &lt;form action=&quot;<span class="bl">{{ url('/siswa/' . $siswa-&gt;id) }}</span>&quot; method=&quot;POST&quot;&gt;
+            <span class="bl">@csrf</span>
+            <span class="hl"><span class="bl">@method</span>('PATCH')</span>
+    <span class="bl">@else</span>
+        &lt;form action=&quot;<span class="bl">{{ url('siswa') }}</span>&quot; method=&quot;POST&quot;&gt;
+            <span class="bl">@csrf</span>
+    <span class="bl">@endif</span>
+
+        &lt;label&gt;NIS:&lt;/label&gt;
+        <span class="hl">&lt;input type=&quot;text&quot; name=&quot;nis&quot; value=&quot;<span class="bl">{{ old('nis', $siswa-&gt;nis ?? '') }}</span>&quot;&gt;</span>
+
+        &lt;label&gt;Nama Lengkap:&lt;/label&gt;
+        <span class="hl">&lt;input type=&quot;text&quot; name=&quot;nama_lengkap&quot; value=&quot;<span class="bl">{{ old('nama_lengkap', $siswa-&gt;nama_lengkap ?? '') }}</span>&quot;&gt;</span>
+
+        &lt;label&gt;Jenis Kelamin:&lt;/label&gt;
+        &lt;label&gt;
+            <span class="hl">&lt;input type=&quot;radio&quot; name=&quot;jk&quot; value=&quot;L&quot;
+                <span class="bl">{{ old('jk', $siswa-&gt;jk ?? '') == 'L' ? 'checked' : '' }}</span>&gt; Laki-laki</span>
+        &lt;/label&gt;
+        &lt;label&gt;
+            <span class="hl">&lt;input type=&quot;radio&quot; name=&quot;jk&quot; value=&quot;P&quot;
+                <span class="bl">{{ old('jk', $siswa-&gt;jk ?? '') == 'P' ? 'checked' : '' }}</span>&gt; Perempuan</span>
+        &lt;/label&gt;
+
+        &lt;label&gt;Golongan Darah:&lt;/label&gt;
+        &lt;select name=&quot;golongan_darah&quot;&gt;
+            &lt;option value=&quot;&quot;&gt;Pilih Golongan Darah&lt;/option&gt;
+            <span class="hl">&lt;option value=&quot;A&quot;  <span class="bl">{{ old('golongan_darah', $siswa-&gt;golongan_darah ?? '') == 'A'  ? 'selected' : '' }}</span>&gt;A&lt;/option&gt;
+            &lt;option value=&quot;B&quot;  <span class="bl">{{ old('golongan_darah', $siswa-&gt;golongan_darah ?? '') == 'B'  ? 'selected' : '' }}</span>&gt;B&lt;/option&gt;
+            &lt;option value=&quot;AB&quot; <span class="bl">{{ old('golongan_darah', $siswa-&gt;golongan_darah ?? '') == 'AB' ? 'selected' : '' }}</span>&gt;AB&lt;/option&gt;
+            &lt;option value=&quot;O&quot;  <span class="bl">{{ old('golongan_darah', $siswa-&gt;golongan_darah ?? '') == 'O'  ? 'selected' : '' }}</span>&gt;O&lt;/option&gt;</span>
+        &lt;/select&gt;
+
+        &lt;button type=&quot;submit&quot;&gt;
+            <span class="bl">{{ isset($siswa) ? 'Update' : 'Simpan' }}</span>
+        &lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;a href=&quot;<span class="bl">{{ url('/siswa') }}</span>&quot;&gt;← Kembali&lt;/a&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+    </div>
+    <table class="compare-table">
+        <thead><tr><th>Situasi</th><th>Nilai yang Dipakai old()</th></tr></thead>
+        <tbody>
+            <tr><td>Buka form edit (pertama kali)</td><td>Default value dari database  <code>$siswa->kolom</code></td></tr>
+            <tr><td>Setelah submit tapi validasi gagal</td><td>Input terakhir pengguna (old value)</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- SEC 5: UPDATE -->
+<div class="section-block" id="sec-5">
+    <h2><span class="sec-num">5</span> Fungsi update() di Controller</h2>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  SiswaController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">update</span>(Request $request, $id)
+{
+    <span class="cm">// 1. Validasi input</span>
+    $request-><span class="fn">validate</span>([
+        <span class="str">'nis'</span>            => <span class="str">'required|numeric'</span>,
+        <span class="str">'nama_lengkap'</span>   => <span class="str">'required'</span>,
+        <span class="str">'jk'</span>             => <span class="str">'required'</span>,
+        <span class="str">'golongan_darah'</span> => <span class="str">'required'</span>,
+    ]);
+
+    <span class="cm">// 2. Ambil semua input, hapus _token & _method</span>
+    $input = $request-><span class="fn">all</span>();
+    <span class="fn">unset</span>($input[<span class="str">'_token'</span>], $input[<span class="str">'_method'</span>]);
+
+    <span class="cm">// 3. Update data berdasarkan ID</span>
+    <span class="hl">$status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)
+        -><span class="fn">where</span>(<span class="str">'id'</span>, $id)
+        -><span class="fn">update</span>($input);</span>
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil diubah'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa/edit/'</span> . $id)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data gagal diubah'</span>);
+    }
+}</pre>
+    </div>
+    <div class="warn-box">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p>Jangan lupa <code>unset($input['_method'])</code> juga! Saat menggunakan <code>@method('PATCH')</code>, Laravel menambahkan field <code>_method</code> ke dalam request yang juga perlu dihapus sebelum di-update ke database.</p>
+    </div>
+</div>
+
+<!-- SEC 6: DELETE -->
+<div class="section-block" id="sec-6">
+    <h2><span class="sec-num">6</span> Delete Data  Fungsi destroy()</h2>
+
+    <h3>Tambah Button Delete di View</h3>
+    <p>Delete membutuhkan form dengan method DELETE karena tidak bisa dilakukan lewat link biasa:</p>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">Blade  belajar.blade.php (tambah button Delete)</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="cm">&lt;!-- Di dalam @foreach, setelah link Edit --&gt;</span>
+&lt;td&gt;
+    &lt;a href=&quot;<span class="bl">{{ url('/siswa/edit/' . $row-&gt;id) }}</span>&quot;&gt;Edit&lt;/a&gt;
+
+    <span class="hl">&lt;form action=&quot;<span class="bl">{{ url('/siswa/' . $row-&gt;id) }}</span>&quot; method=&quot;POST&quot; style=&quot;display:inline;&quot;&gt;
+        <span class="bl">@csrf</span>
+        <span class="bl">@method</span>('DELETE')
+        &lt;button type=&quot;submit&quot;&gt;Delete&lt;/button&gt;
+    &lt;/form&gt;</span>
+&lt;/td&gt;</pre>
+    </div>
+
+    <h3>Fungsi destroy() di SiswaController</h3>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  SiswaController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">destroy</span>($id)
+{
+    <span class="cm">// Hapus data pada t_siswa yang memiliki primaryKey $id</span>
+    <span class="hl">$status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)
+        -><span class="fn">where</span>(<span class="str">'id'</span>, $id)
+        -><span class="fn">delete</span>();</span>
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil dihapus'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data gagal dihapus'</span>);
+    }
+}</pre>
+    </div>
+
+    <p>Hasil setelah klik Delete  data baris ke-8 terhapus dan muncul pesan sukses:</p>
+    <div class="result-wrap">
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-trash-can" style="color:#c0392b"></i> Sebelum &amp; sesudah Delete  data berhasil dihapus</div>
+            <img src="../assets/ed-delete-siswa.png" alt="Hasil delete data siswa" loading="lazy">
+        </div>
+    </div>
+</div>
+
+<!-- SEC 7: STUDI KASUS 1 -->
+<div class="section-block" id="sec-7">
+    <h2><span class="sec-num">7</span> Studi Kasus 1  Jelaskan update() &amp; destroy()</h2>
+    <div class="study-box">
+        <h4><i class="fa-solid fa-flask"></i> Studi Kasus 1</h4>
+        <p>Jelaskan isi fungsi <code>update()</code> dan <code>destroy()</code> pada SiswaController menurut pemahamanmu.</p>
+    </div>
+
+    <h3>Penjelasan fungsi update()</h3>
+    <div class="info-box">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <p>
+            Fungsi <strong>update()</strong> digunakan untuk mengubah atau memperbarui data siswa yang sudah ada di database.<br><br>
+            <strong>Cara kerjanya:</strong><br>
+            1. Memvalidasi data dari form agar tidak kosong dan sesuai format.<br>
+            2. Mengambil semua data yang dikirim dari form, lalu menghapus <code>_token</code> dan <code>_method</code> karena itu bukan bagian dari kolom tabel.<br>
+            3. Melakukan proses update pada tabel <code>t_siswa</code> dengan mencari data berdasarkan <code>id</code> siswa yang dipilih.<br>
+            4. Jika berhasil → redirect ke <code>/siswa</code> dengan pesan <em>"Data berhasil diubah"</em>. Jika gagal → kembali ke form edit dengan pesan error.
+        </p>
+    </div>
+
+    <h3>Penjelasan fungsi destroy()</h3>
+    <div class="info-box">
+        <i class="fa-solid fa-trash-can"></i>
+        <p>
+            Fungsi <strong>destroy()</strong> digunakan untuk menghapus data siswa dari database berdasarkan ID yang dipilih.<br><br>
+            <strong>Cara kerjanya:</strong><br>
+            1. Mencari data siswa sesuai <code>$id</code> yang dikirim dari halaman melalui URL.<br>
+            2. Menghapus data tersebut dari tabel <code>t_siswa</code> menggunakan <code>->where('id', $id)->delete()</code>.<br>
+            3. Jika berhasil → redirect ke <code>/siswa</code> dengan pesan <em>"Data berhasil dihapus"</em>. Jika gagal → redirect ke <code>/siswa</code> dengan pesan error.
+        </p>
+    </div>
+</div>
+
+<!-- SEC 8: STUDI KASUS 2 -->
+<div class="section-block" id="sec-8">
+    <h2><span class="sec-num">8</span> Studi Kasus 2  Edit &amp; Delete untuk t_kelas</h2>
+    <div class="study-box">
+        <h4><i class="fa-solid fa-flask"></i> Studi Kasus 2</h4>
+        <p>Implementasikan fitur Edit dan Delete untuk tabel t_kelas.</p>
+    </div>
+
+    <div class="step-list">
+
+        <!-- ROUTE -->
+        <div class="step-item">
+            <span class="step-badge"><i class="fa-solid fa-route"></i> Route  web.php (t_kelas lengkap)</span>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">PHP  routes/web.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">use</span> App\Http\Controllers\<span class="fn">KelasController</span>;
+
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/kelas'</span>,            [KelasController::<span class="kw">class</span>, <span class="str">'index'</span>]);
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/kelas/create'</span>,    [KelasController::<span class="kw">class</span>, <span class="str">'create'</span>]);
+<span class="kw">Route</span>::<span class="fn">post</span>(<span class="str">'/kelas'</span>,          [KelasController::<span class="kw">class</span>, <span class="str">'store'</span>]);
+<span class="hl"><span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/kelas/{id}/edit'</span>, [KelasController::<span class="kw">class</span>, <span class="str">'edit'</span>]);
+<span class="kw">Route</span>::<span class="fn">patch</span>(<span class="str">'/kelas/{id}'</span>,    [KelasController::<span class="kw">class</span>, <span class="str">'update'</span>]);
+<span class="kw">Route</span>::<span class="fn">delete</span>(<span class="str">'/kelas/{id}'</span>,  [KelasController::<span class="kw">class</span>, <span class="str">'destroy'</span>]);</span></pre>
+            </div>
+        </div>
+
+        <!-- EDIT & UPDATE CONTROLLER -->
+        <div class="step-item">
+            <span class="step-badge"><i class="fa-solid fa-gears"></i> KelasController  edit() &amp; update()</span>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">PHP  KelasController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">edit</span>($id)
+{
+    <span class="cm">// Ambil data kelas berdasarkan ID</span>
+    $kelas = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)-><span class="fn">where</span>(<span class="str">'id'</span>, $id)-><span class="fn">first</span>();
+
+    <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas.form'</span>, <span class="fn">compact</span>(<span class="str">'kelas'</span>));
+}
+
+<span class="kw">public function</span> <span class="fn">update</span>(Request $request, $id)
+{
+    <span class="cm">// Validasi data</span>
+    $request-><span class="fn">validate</span>([
+        <span class="str">'nama_kelas'</span>      => <span class="str">'required|min:3|max:50'</span>,
+        <span class="str">'jurusan'</span>         => <span class="str">'required'</span>,
+        <span class="str">'lokasi_ruangan'</span>  => <span class="str">'required'</span>,
+        <span class="str">'nama_wali_kelas'</span> => <span class="str">'required|min:3'</span>,
+    ]);
+
+    <span class="cm">// Simpan perubahan ke database</span>
+    <span class="hl">$status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)-><span class="fn">where</span>(<span class="str">'id'</span>, $id)-><span class="fn">update</span>([
+        <span class="str">'nama_kelas'</span>      => $request->nama_kelas,
+        <span class="str">'jurusan'</span>         => $request->jurusan,
+        <span class="str">'lokasi_ruangan'</span>  => $request->lokasi_ruangan,
+        <span class="str">'nama_wali_kelas'</span> => $request->nama_wali_kelas,
+    ]);</span>
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data kelas berhasil diubah!'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas/'</span> . $id . <span class="str">'/edit'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data kelas gagal diubah!'</span>);
+    }
+}</pre>
+            </div>
+        </div>
+
+        <!-- DESTROY CONTROLLER -->
+        <div class="step-item">
+            <span class="step-badge"><i class="fa-solid fa-trash-can"></i> KelasController  destroy()</span>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">PHP  KelasController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">destroy</span>($id)
+{
+    <span class="hl">$status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)-><span class="fn">where</span>(<span class="str">'id'</span>, $id)-><span class="fn">delete</span>();</span>
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data kelas berhasil dihapus!'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data kelas gagal dihapus!'</span>);
+    }
+}</pre>
+            </div>
+        </div>
+
+        <!-- VIEW KELAS LIST -->
+        <div class="step-item">
+            <span class="step-badge"><i class="fa-solid fa-eye"></i> View  Tambah tombol Edit &amp; Delete di tabel kelas</span>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">Blade  resources/views/kelas/index.blade.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="bl">@foreach</span> ($kelas as $k)
+&lt;tr&gt;
+    &lt;td&gt;<span class="bl">{{ $k-&gt;id }}</span>&lt;/td&gt;
+    &lt;td&gt;<span class="bl">{{ $k-&gt;nama_kelas }}</span>&lt;/td&gt;
+    &lt;td&gt;<span class="bl">{{ $k-&gt;jurusan }}</span>&lt;/td&gt;
+    &lt;td&gt;<span class="bl">{{ $k-&gt;lokasi_ruangan }}</span>&lt;/td&gt;
+    &lt;td&gt;<span class="bl">{{ $k-&gt;nama_wali_kelas }}</span>&lt;/td&gt;
+    &lt;td&gt;
+        <span class="cm">&lt;!-- Tombol Edit --&gt;</span>
+        <span class="hl">&lt;a class=&quot;btn btn-edit&quot; href=&quot;<span class="bl">{{ url('/kelas/' . $k-&gt;id . '/edit') }}</span>&quot;&gt;Edit&lt;/a&gt;</span>
+
+        <span class="cm">&lt;!-- Tombol Delete --&gt;</span>
+        <span class="hl">&lt;form action=&quot;<span class="bl">{{ url('/kelas/' . $k-&gt;id) }}</span>&quot; method=&quot;POST&quot; style=&quot;display:inline&quot;&gt;
+            <span class="bl">@csrf</span>
+            <span class="bl">@method</span>('DELETE')
+            &lt;button type=&quot;submit&quot; class=&quot;btn btn-delete&quot;&gt;Delete&lt;/button&gt;
+        &lt;/form&gt;</span>
+    &lt;/td&gt;
+&lt;/tr&gt;
+<span class="bl">@endforeach</span></pre>
+            </div>
+        </div>
+
+        <!-- FORM EDIT KELAS -->
+        <div class="step-item">
+            <span class="step-badge"><i class="fa-solid fa-pen"></i> Form Edit  kelas/form.blade.php dengan old() + default</span>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">Blade  resources/views/kelas/form.blade.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Tambah Data Kelas&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;<span class="bl">{{ asset('css/form.css') }}</span>&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class=&quot;container&quot;&gt;
+
+        &lt;h1&gt;<span class="bl">{{ isset($kelas) ? 'Edit Data Kelas' : 'Tambah Data Kelas' }}</span>&lt;/h1&gt;
+
+        <span class="bl">@if</span> ($errors-&gt;any())
+            &lt;div class=&quot;alert-error&quot;&gt;
+                &lt;ul&gt;<span class="bl">@foreach</span>($errors-&gt;all() as $e)&lt;li&gt;<span class="bl">{{ $e }}</span>&lt;/li&gt;<span class="bl">@endforeach</span>&lt;/ul&gt;
+            &lt;/div&gt;
+        <span class="bl">@endif</span>
+
+        <span class="bl">@if</span> (isset($kelas))
+            &lt;form action=&quot;<span class="bl">{{ url('/kelas/' . $kelas-&gt;id) }}</span>&quot; method=&quot;POST&quot;&gt;
+                <span class="bl">@csrf</span> <span class="bl">@method</span>('PATCH')
+        <span class="bl">@else</span>
+            &lt;form action=&quot;<span class="bl">{{ url('kelas') }}</span>&quot; method=&quot;POST&quot;&gt;
+                <span class="bl">@csrf</span>
+        <span class="bl">@endif</span>
+
+            &lt;label&gt;Nama Kelas:&lt;/label&gt;
+            <span class="hl">&lt;input type=&quot;text&quot; name=&quot;nama_kelas&quot; value=&quot;<span class="bl">{{ old('nama_kelas', $kelas-&gt;nama_kelas ?? '') }}</span>&quot;&gt;</span>
+
+            &lt;label&gt;Jurusan:&lt;/label&gt;
+            <span class="hl">&lt;input type=&quot;text&quot; name=&quot;jurusan&quot; value=&quot;<span class="bl">{{ old('jurusan', $kelas-&gt;jurusan ?? '') }}</span>&quot;&gt;</span>
+
+            &lt;label&gt;Lokasi Ruangan:&lt;/label&gt;
+            <span class="hl">&lt;input type=&quot;text&quot; name=&quot;lokasi_ruangan&quot; value=&quot;<span class="bl">{{ old('lokasi_ruangan', $kelas-&gt;lokasi_ruangan ?? '') }}</span>&quot;&gt;</span>
+
+            &lt;label&gt;Nama Wali Kelas:&lt;/label&gt;
+            <span class="hl">&lt;input type=&quot;text&quot; name=&quot;nama_wali_kelas&quot; value=&quot;<span class="bl">{{ old('nama_wali_kelas', $kelas-&gt;nama_wali_kelas ?? '') }}</span>&quot;&gt;</span>
+
+            &lt;button type=&quot;submit&quot;&gt;<span class="bl">{{ isset($kelas) ? 'Update' : 'Simpan' }}</span>&lt;/button&gt;
+        &lt;/form&gt;
+
+        &lt;a href=&quot;<span class="bl">{{ url('kelas') }}</span>&quot;&gt;← Kembali&lt;/a&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+            </div>
+        </div>
+
+    </div><!-- /step-list -->
+
+    <p style="font-size:0.85rem;color:var(--green-dk);font-weight:600;margin-top:8px;">Tampilan hasil implementasi Edit &amp; Delete t_kelas:</p>
+    <div class="result-wrap">
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-globe"></i> Tabel kelas dengan tombol Edit &amp; Delete di setiap baris</div>
+            <img src="../assets/ed-kelas-list.png" alt="Tabel kelas dengan tombol aksi" loading="lazy">
+        </div>
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-pen"></i> Form Edit  data kelas ter-prefill dari database</div>
+            <img src="../assets/ed-kelas-form-edit.png" alt="Form edit kelas prefilled" loading="lazy">
+        </div>
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-circle-check" style="color:#2e7d32"></i> Setelah Update  nama kelas berubah menjadi "XI Desain Komunikasi Visual 67" dengan jurusan MULTIMEDIA</div>
+            <img src="../assets/ed-kelas-after-edit.png" alt="Hasil setelah edit kelas" loading="lazy">
+        </div>
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-circle-check" style="color:#2e7d32"></i> Setelah Delete  pesan sukses muncul, data terhapus dari tabel</div>
+            <img src="../assets/ed-kelas-delete-success.png" alt="Hasil setelah delete kelas" loading="lazy">
+        </div>
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-database"></i> Tabel kelas setelah delete  ID 20 sudah tidak ada</div>
+            <img src="../assets/ed-kelas-after-delete.png" alt="Tabel kelas setelah delete" loading="lazy">
+        </div>
+    </div>
+</div>
+
+<!-- SEC 9: KESIMPULAN -->
+<div class="section-block" id="sec-9">
+    <h2><span class="sec-num">9</span> Kesimpulan</h2>
+    <div class="info-box">
+        <i class="fa-solid fa-check-circle"></i>
+        <p>Dengan tambahnya Edit dan Delete, fitur CRUD sudah lengkap. Kunci utama: gunakan <code>@method('PATCH')</code> untuk update dan <code>@method('DELETE')</code> untuk delete karena HTML form hanya mendukung GET dan POST. Gunakan <code>old('field', $data->kolom)</code> untuk pre-fill form edit dengan data dari database.</p>
+    </div>
+    <table class="compare-table">
+        <thead><tr><th>Konsep</th><th>Keterangan</th></tr></thead>
+        <tbody>
+            <tr><td>Route::get('/edit/{id}')</td><td>Tampilkan form edit berisi data yang sudah ada</td></tr>
+            <tr><td>Route::patch()</td><td>Proses update data  butuh @method('PATCH') di form</td></tr>
+            <tr><td>Route::delete()</td><td>Proses hapus data  butuh @method('DELETE') di form</td></tr>
+            <tr><td>DB::find($id)</td><td>Ambil satu baris data berdasarkan primary key</td></tr>
+            <tr><td>DB::where()->update()</td><td>Update data berdasarkan kondisi</td></tr>
+            <tr><td>DB::where()->delete()</td><td>Hapus data berdasarkan kondisi</td></tr>
+            <tr><td>@method('PATCH')</td><td>Method spoofing  kirim PATCH melalui form POST</td></tr>
+            <tr><td>old('field', $default)</td><td>Pre-fill form dengan data DB, override dengan input user jika validasi gagal</td></tr>
+            <tr><td>unset(_token, _method)</td><td>Hapus field teknis Laravel sebelum insert/update ke DB</td></tr>
+        </tbody>
+    </table>
+</div>
+
+</div><!-- /article-body -->
+</article>
+
+<aside class="sidebar">
+    <div class="sidebar-card">
+        <h4>Daftar Isi</h4>
+        <nav class="toc-list">
+            <a href="#sec-1">Overview CRUD</a>
+            <a href="#sec-2">Setup Route</a>
+            <a href="#sec-3">Fungsi edit()</a>
+            <a href="#sec-4">old() Part 2</a>
+            <a href="#sec-5">Fungsi update()</a>
+            <a href="#sec-6">Fungsi destroy()</a>
+            <a href="#sec-7">Studi Kasus 1</a>
+            <a href="#sec-8">Studi Kasus 2</a>
+            <a href="#sec-9">Kesimpulan</a>
+        </nav>
+    </div>
+    
+    <a href="create-data.html" style="color:inherit">
+        <div class="sidebar-card next-card">
+            <div><p class="next-label">Artikel Sebelumnya</p><p class="next-title">Laravel: Create Data with Facade DB</p></div>
+            <i class="fa-solid fa-arrow-left"></i>
+        </div>
+    </a>
+    <a href="eloquent-orm.html" style="color:inherit">
+        <div class="sidebar-card next-card">
+            <div><p class="next-label">Artikel Selanjutnya</p><p class="next-title">Laravel: Eloquent &amp; ORM</p></div>
+            <i class="fa-solid fa-arrow-right"></i>
+        </div>
+    </a>
+</aside>
+</div>
+
+<footer class="footer">
+    <p>© 2026 Bayu Dev. All rights reserved.</p>
+</footer>
+
+<script>
+function copyCode(btn){const pre=btn.closest('.code-block').querySelector('pre');navigator.clipboard.writeText(pre.innerText).then(()=>{btn.innerHTML='<i class="fa-solid fa-check"></i> Copied!';setTimeout(()=>{btn.innerHTML='<i class="fa-regular fa-copy"></i> Copy'},2000)})}
+const sections=document.querySelectorAll('[id^="sec-"]');const tocLinks=document.querySelectorAll('.toc-list a');
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){tocLinks.forEach(a=>a.classList.remove('active'));const active=document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);if(active)active.classList.add('active')}})},{rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(s=>observer.observe(s));
+</script>
+</body>
+</html>

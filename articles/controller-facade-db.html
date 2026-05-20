@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel Controller & Facade DB  Bayu Dev</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/controller-facade-db.css" />
+</head>
+<body>
+
+<div class="blur-a"></div>
+<div class="blur-b"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="../index.html" class="logo">Bayu Dev.</a>
+    <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+<article class="fade-up">
+
+    <a href="../blog.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Kembali ke Blog
+    </a>
+
+    <!-- HEADER -->
+    <header class="article-header">
+        <div class="article-meta">
+            <span class="cat-badge">Laravel</span>
+            <span class="dot">·</span>
+            <span class="article-date">26 September 2025</span>
+            <span class="dot">·</span>
+            <span class="read-time"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>14 menit baca</span>
+        </div>
+        <h1 class="article-title">Laravel <span>Controller &amp; Facade DB</span></h1>
+        <p class="article-desc">
+            Memahami konsep Controller dalam MVC, cara membuat dan menghubungkannya ke Route,
+            serta interaksi database menggunakan Facade DB dan berbagai query seperti orderBy dan where.
+        </p>
+    </header>
+
+    <div class="divider"></div>
+
+    <div class="article-body">
+
+        <!-- SEC 1: APA ITU CONTROLLER -->
+        <div class="section-block" id="sec-1">
+            <h2><span class="sec-num">1</span> Apa itu Controller?</h2>
+            <p>
+                Pada konsep MVC, <strong>Controller</strong> adalah komponen yang bertugas
+                menghubungkan <strong>Model</strong> dengan <strong>View</strong>.
+                Controller menerima request dari pengguna, memproses data, lalu mengembalikan
+                response berupa tampilan view atau data.
+            </p>
+
+            <div class="mvc-diagram">
+                <div class="mvc-box">
+                    <i class="fa-solid fa-database"></i>
+                    <h4>Model</h4>
+                    <p>Mengelola data dan interaksi database.</p>
+                </div>
+                <div class="mvc-box highlight">
+                    <i class="fa-solid fa-gears"></i>
+                    <h4>Controller ✦</h4>
+                    <p>Perantara antara Model dan View. Ini yang kita pelajari sekarang.</p>
+                </div>
+                <div class="mvc-box">
+                    <i class="fa-solid fa-eye"></i>
+                    <h4>View</h4>
+                    <p>Tampilan antarmuka yang dilihat pengguna.</p>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <i class="fa-solid fa-circle-info"></i>
+                <p>
+                    Biasanya <strong>satu Controller dibuat untuk satu Modul</strong>.
+                    Misalnya <code>SiswaController</code> berisi fungsi-fungsi yang berhubungan
+                    dengan entitas Siswa: menampilkan data, menambah, mengedit, dan menghapus.
+                </p>
+            </div>
+        </div>
+
+        <!-- SEC 2: MEMBUAT CONTROLLER -->
+        <div class="section-block" id="sec-2">
+            <h2><span class="sec-num">2</span> Membuat Controller</h2>
+            <p>Buka CMD, masuk ke folder Laravel, lalu jalankan perintah Artisan:</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">CMD / Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <pre>php artisan make:controller SiswaController</pre>
+            </div>
+
+            <p>File baru akan muncul di:</p>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">Lokasi File</span></div>
+                <pre>app/Http/Controllers/SiswaController.php</pre>
+            </div>
+
+            <h3>Isi Awal SiswaController.php</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Http\Controllers;
+
+<span class="kw">use</span> Illuminate\Http\Request;
+
+<span class="kw">class</span> <span class="fn">SiswaController</span> <span class="kw">extends</span> Controller
+{
+    <span class="cm">// fungsi-fungsi akan ditambahkan di sini</span>
+}</pre>
+            </div>
+
+            <div class="info-box">
+                <i class="fa-solid fa-pen-ruler"></i>
+                <p>
+                    <strong>Konvensi penamaan:</strong> Nama Controller menggunakan
+                    <strong>PascalCase</strong> dan diakhiri kata <code>Controller</code>.
+                    Nama fungsi menggunakan <strong>camelCase</strong>.
+                    Contoh: <code>SiswaController</code>, fungsi <code>index()</code>, <code>addData()</code>.
+                </p>
+            </div>
+        </div>
+
+        <!-- SEC 3: HUBUNGKAN ROUTE -->
+        <div class="section-block" id="sec-3">
+            <h2><span class="sec-num">3</span> Menghubungkan Route dengan Controller</h2>
+            <p>
+                Alih-alih menulis logika langsung di <code>routes/web.php</code>,
+                kita arahkan route ke fungsi dalam Controller.
+            </p>
+
+            <h3>Bentuk Umum</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  routes/web.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="kw">use</span> App\Http\Controllers\<span class="fn">SiswaController</span>;
+
+<span class="cm">// Bentuk umum</span>
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/nama-route'</span>, [NamaController::<span class="kw">class</span>, <span class="str">'namaFungsi'</span>]);
+
+<span class="cm">// Contoh nyata</span>
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/belajar'</span>, [SiswaController::<span class="kw">class</span>, <span class="str">'index'</span>]);</pre>
+            </div>
+
+            <h3>Tambahkan fungsi index() di SiswaController</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="kw">class</span> <span class="fn">SiswaController</span> <span class="kw">extends</span> Controller
+{
+    <span class="kw">public function</span> <span class="fn">index</span>()
+    {
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'belajar'</span>);
+    }
+}</pre>
+            </div>
+
+            <table class="compare-table">
+                <thead><tr><th>Cara Lama (di route langsung)</th><th>Cara Baru (dengan Controller)</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td><code>Route::get('/belajar', function () { return view('belajar'); });</code></td>
+                        <td><code>Route::get('/belajar', [SiswaController::class, 'index']);</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SEC 4: STUDI KASUS 1 -->
+        <div class="section-block" id="sec-4">
+            <h2><span class="sec-num">4</span> Studi Kasus 1  Pindah Route ke Controller</h2>
+            <div class="study-box">
+                <h4><i class="fa-solid fa-flask"></i> Studi Kasus 1</h4>
+                <p>Pindahkan 3 route yang sebelumnya dibuat di <code>routes/web.php</code> ke dalam <code>SiswaController</code>.</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  routes/web.php (diperbarui)</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="kw">use</span> App\Http\Controllers\<span class="fn">SiswaController</span>;
+
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/home'</span>,   [SiswaController::<span class="kw">class</span>, <span class="str">'home'</span>]);
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/profil'</span>, [SiswaController::<span class="kw">class</span>, <span class="str">'profil'</span>]);
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/kontak'</span>, [SiswaController::<span class="kw">class</span>, <span class="str">'kontak'</span>]);</pre>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Http\Controllers;
+
+<span class="kw">use</span> Illuminate\Http\Request;
+
+<span class="kw">class</span> <span class="fn">SiswaController</span> <span class="kw">extends</span> Controller
+{
+    <span class="kw">public function</span> <span class="fn">home</span>()
+    {
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'home'</span>);
+    }
+
+    <span class="kw">public function</span> <span class="fn">profil</span>()
+    {
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'profil'</span>);
+    }
+
+    <span class="kw">public function</span> <span class="fn">kontak</span>()
+    {
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kontak'</span>);
+    }
+}</pre>
+            </div>
+        </div>
+
+        <!-- SEC 5: FACADE DB -->
+        <div class="section-block" id="sec-5">
+            <h2><span class="sec-num">5</span> Interaksi Database dengan Facade DB</h2>
+            <p>
+                Untuk mengambil data dari database, Laravel menyediakan
+                <strong>Facade DB</strong>  cara berinteraksi dengan database
+                menggunakan method static yang bersih dan mudah.
+            </p>
+
+            <div class="info-box">
+                <i class="fa-solid fa-circle-info"></i>
+                <p>
+                    <strong>Facade</strong> adalah hasil implementasi class dengan method static.
+                    <code>DB</code> adalah Facade standar Laravel untuk berinteraksi dengan database,
+                    digunakan sebelum metode OOP menggunakan Eloquent ORM.
+                    Cara import: <code>use Illuminate\Support\Facades\DB;</code>
+                </p>
+            </div>
+
+            <h3>Data Dummy t_siswa</h3>
+            <p>Sebelum menampilkan data, isi minimal 5 data dummy di tabel <code>t_siswa</code>:</p>
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-database"></i> Data dummy t_siswa di phpMyAdmin</div>
+                    <img src="../assets/ctrl-dummy-siswa1.png" alt="Data dummy t_siswa" loading="lazy">
+                </div>
+            </div>
+
+            <h3>Edit SiswaController  Ambil Data dari Database</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Http\Controllers;
+
+<span class="kw">use</span> Illuminate\Http\Request;
+<span class="kw">use</span> Illuminate\Support\Facades\<span class="fn">DB</span>;
+
+<span class="kw">class</span> <span class="fn">SiswaController</span> <span class="kw">extends</span> Controller
+{
+    <span class="kw">public function</span> <span class="fn">index</span>()
+    {
+        $siswa = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)-><span class="fn">get</span>();
+
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'belajar'</span>, <span class="fn">compact</span>(<span class="str">'siswa'</span>));
+    }
+}</pre>
+            </div>
+
+            <h3>Edit View  Tampilkan Data dengan @foreach</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">Blade  resources/views/belajar.blade.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;Data Siswa&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;table border=&quot;1&quot;&gt;
+        &lt;thead&gt;
+            &lt;tr&gt;
+                &lt;th&gt;ID&lt;/th&gt;
+                &lt;th&gt;NIS&lt;/th&gt;
+                &lt;th&gt;Nama Lengkap&lt;/th&gt;
+                &lt;th&gt;Jenis Kelamin&lt;/th&gt;
+                &lt;th&gt;Golongan Darah&lt;/th&gt;
+            &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+            <span class="bl">@foreach</span> ($siswa <span class="kw">as</span> $s)
+            &lt;tr&gt;
+                &lt;td&gt;<span class="bl">{{ $s-&gt;id }}</span>&lt;/td&gt;
+                &lt;td&gt;<span class="bl">{{ $s-&gt;nis }}</span>&lt;/td&gt;
+                &lt;td&gt;<span class="bl">{{ $s-&gt;nama_lengkap }}</span>&lt;/td&gt;
+                &lt;td&gt;<span class="bl">{{ $s-&gt;jk }}</span>&lt;/td&gt;
+                &lt;td&gt;<span class="bl">{{ $s-&gt;golongan_darah }}</span>&lt;/td&gt;
+            &lt;/tr&gt;
+            <span class="bl">@endforeach</span>
+        &lt;/tbody&gt;
+    &lt;/table&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+            </div>
+
+            <div class="info-box">
+                <i class="fa-solid fa-repeat"></i>
+                <p>
+                    <strong>@foreach</strong> adalah direktif Blade untuk melakukan looping data dari array atau object.
+                    Harus selalu ditutup dengan <code>@endforeach</code>.
+                    Variabel dalam Blade diakses dengan <code>{{ $variabel }}</code>.
+                </p>
+            </div>
+        </div>
+
+        <!-- SEC 6: STUDI KASUS 2 -->
+        <div class="section-block" id="sec-6">
+            <h2><span class="sec-num">6</span> Studi Kasus 2  Controller untuk t_kelas</h2>
+            <div class="study-box">
+                <h4><i class="fa-solid fa-flask"></i> Studi Kasus 2</h4>
+                <p>Isi data dummy t_kelas dengan data kelas XI SMKN 4 Bandung (semua jurusan, minimal 15 kelas). Buat KelasController dan view untuk menampilkan datanya.</p>
+            </div>
+
+            <h3>Data Dummy t_kelas di phpMyAdmin</h3>
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-database"></i> Tabel t_kelas  16 data kelas XI SMKN 4 Bandung</div>
+                    <img src="../assets/ctrl-dummy-kelas.png" alt="Data dummy t_kelas" loading="lazy">
+                </div>
+            </div>
+
+            <h3>Buat KelasController</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">CMD / Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <pre>php artisan make:controller KelasController</pre>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  KelasController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Http\Controllers;
+
+<span class="kw">use</span> Illuminate\Http\Request;
+<span class="kw">use</span> Illuminate\Support\Facades\<span class="fn">DB</span>;
+
+<span class="kw">class</span> <span class="fn">KelasController</span> <span class="kw">extends</span> Controller
+{
+    <span class="kw">public function</span> <span class="fn">index</span>()
+    {
+        $kelas = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)-><span class="fn">get</span>();
+
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas'</span>, <span class="fn">compact</span>(<span class="str">'kelas'</span>));
+    }
+}</pre>
+            </div>
+
+            <h3>Tambah Route di web.php</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  routes/web.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="kw">use</span> App\Http\Controllers\<span class="fn">KelasController</span>;
+
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/kelas'</span>, [KelasController::<span class="kw">class</span>, <span class="str">'index'</span>]);</pre>
+            </div>
+
+            <h3>View kelas.blade.php</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">Blade  resources/views/kelas.blade.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Data Kelas&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;<span class="bl">{{ asset('css/kelas.css') }}</span>&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;h1&gt;Data Kelas XI - SMKN 4 Bandung&lt;/h1&gt;
+
+    &lt;table&gt;
+        &lt;thead&gt;
+            &lt;tr&gt;
+                &lt;th&gt;ID&lt;/th&gt;
+                &lt;th&gt;Nama Kelas&lt;/th&gt;
+                &lt;th&gt;Jurusan&lt;/th&gt;
+                &lt;th&gt;Lokasi Ruangan&lt;/th&gt;
+                &lt;th&gt;Nama Wali Kelas&lt;/th&gt;
+            &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+            <span class="bl">@foreach</span> ($kelas <span class="kw">as</span> $k)
+            &lt;tr&gt;
+                &lt;td&gt;<span class="bl">{{ $k-&gt;id }}</span>&lt;/td&gt;
+                &lt;td&gt;<span class="bl">{{ $k-&gt;nama_kelas }}</span>&lt;/td&gt;
+                &lt;td&gt;<span class="bl">{{ $k-&gt;jurusan }}</span>&lt;/td&gt;
+                &lt;td&gt;<span class="bl">{{ $k-&gt;lokasi_ruangan }}</span>&lt;/td&gt;
+                &lt;td&gt;<span class="bl">{{ $k-&gt;nama_wali_kelas }}</span>&lt;/td&gt;
+            &lt;/tr&gt;
+            <span class="bl">@endforeach</span>
+        &lt;/tbody&gt;
+    &lt;/table&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+            </div>
+
+            <p>Hasil tampilan di browser <code>localhost/laraveluhuy/public/kelas</code>:</p>
+            <div class="result-wrap">
+                <div class="result-card">
+                    <div class="result-label"><i class="fa-solid fa-globe"></i> localhost/.../public/kelas  Data Kelas XI SMKN 4 Bandung</div>
+                    <img src="../assets/ctrl-view-kelas.png" alt="Tampilan view kelas di browser" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- SEC 7: QUERY FACADE DB -->
+        <div class="section-block" id="sec-7">
+            <h2><span class="sec-num">7</span> Query Data dengan Facade DB</h2>
+            <p>Facade DB menyediakan berbagai method untuk memfilter dan mengurutkan data langsung dari controller.</p>
+
+            <table class="compare-table">
+                <thead><tr><th>Method</th><th>Fungsi</th><th>Contoh</th></tr></thead>
+                <tbody>
+                    <tr><td>get()</td><td>Ambil semua data</td><td><code>DB::table('t')->get()</code></td></tr>
+                    <tr><td>orderBy()</td><td>Urutkan data</td><td><code>->orderBy('kolom', 'asc')</code></td></tr>
+                    <tr><td>where()</td><td>Filter data dengan kondisi</td><td><code>->where('kolom', 'nilai')</code></td></tr>
+                    <tr><td>where() + like</td><td>Filter dengan pola teks</td><td><code>->where('kolom', 'like', 'A%')</code></td></tr>
+                    <tr><td>first()</td><td>Ambil 1 baris pertama</td><td><code>->first()</code></td></tr>
+                </tbody>
+            </table>
+
+            <h3>Contoh  ORDER BY nama_lengkap</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre>$siswa = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)
+    -><span class="fn">orderBy</span>(<span class="str">'nama_lengkap'</span>, <span class="str">'ASC'</span>)
+    -><span class="fn">get</span>();
+
+<span class="kw">return</span> <span class="fn">view</span>(<span class="str">'belajar'</span>, <span class="fn">compact</span>(<span class="str">'siswa'</span>));</pre>
+            </div>
+
+            <h3>Contoh  WHERE golongan_darah = 'O'</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  SiswaController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre>$siswa = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)
+    -><span class="fn">where</span>(<span class="str">'golongan_darah'</span>, <span class="str">'O'</span>)
+    -><span class="fn">get</span>();
+
+<span class="kw">return</span> <span class="fn">view</span>(<span class="str">'belajar'</span>, <span class="fn">compact</span>(<span class="str">'siswa'</span>));</pre>
+            </div>
+        </div>
+
+        <!-- SEC 8: STUDI KASUS 3 -->
+        <div class="section-block" id="sec-8">
+            <h2><span class="sec-num">8</span> Studi Kasus 3  Query t_kelas</h2>
+            <div class="study-box">
+                <h4><i class="fa-solid fa-flask"></i> Studi Kasus 3</h4>
+                <p>Lakukan 4 query berbeda untuk menampilkan data dari tabel t_kelas.</p>
+            </div>
+
+            <div class="step-list">
+
+                <!-- NO 1 -->
+                <div class="step-item">
+                    <span class="step-badge"><i class="fa-solid fa-sort"></i> No. 1  Diurutkan berdasarkan lokasi_ruangan</span>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">PHP  KelasController.php</span>
+                            <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+<pre>$kelas = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)
+    -><span class="fn">orderBy</span>(<span class="str">'lokasi_ruangan'</span>, <span class="str">'asc'</span>)
+    -><span class="fn">get</span>();
+
+<span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas'</span>, <span class="fn">compact</span>(<span class="str">'kelas'</span>));</pre>
+                    </div>
+                </div>
+
+                <!-- NO 2 -->
+                <div class="step-item">
+                    <span class="step-badge"><i class="fa-solid fa-filter"></i> No. 2  Nama wali kelas diawali huruf A</span>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">PHP  KelasController.php</span>
+                            <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+<pre>$kelas = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)
+    -><span class="fn">where</span>(<span class="str">'nama_wali_kelas'</span>, <span class="str">'like'</span>, <span class="str">'A%'</span>)
+    -><span class="fn">get</span>();
+
+<span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas'</span>, <span class="fn">compact</span>(<span class="str">'kelas'</span>));</pre>
+                    </div>
+                    <div class="result-wrap">
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-globe"></i> Hasil No. 2  Wali kelas dengan nama diawali huruf A</div>
+                            <img src="../assets/ctrl-query-no2.png" alt="Query wali kelas A" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NO 3 -->
+                <div class="step-item">
+                    <span class="step-badge"><i class="fa-solid fa-sort"></i> No. 3  Diurutkan berdasarkan jurusan dan nama_kelas</span>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">PHP  KelasController.php</span>
+                            <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+<pre>$kelas = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)
+    -><span class="fn">orderBy</span>(<span class="str">'jurusan'</span>, <span class="str">'asc'</span>)
+    -><span class="fn">orderBy</span>(<span class="str">'nama_kelas'</span>, <span class="str">'asc'</span>)
+    -><span class="fn">get</span>();
+
+<span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas'</span>, <span class="fn">compact</span>(<span class="str">'kelas'</span>));</pre>
+                    </div>
+                    <div class="result-wrap">
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-globe"></i> Hasil No. 3  Data terurut berdasarkan jurusan lalu nama kelas</div>
+                            <img src="../assets/ctrl-query-no3.png" alt="Query orderBy jurusan dan nama_kelas" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NO 4 -->
+                <div class="step-item">
+                    <span class="step-badge"><i class="fa-solid fa-filter"></i> No. 4  Hanya jurusan Rekayasa Perangkat Lunak (RPL)</span>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">PHP  KelasController.php</span>
+                            <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+<pre>$kelas = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)
+    -><span class="fn">where</span>(<span class="str">'jurusan'</span>, <span class="str">'RPL'</span>)
+    -><span class="fn">get</span>();
+
+<span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas'</span>, <span class="fn">compact</span>(<span class="str">'kelas'</span>));</pre>
+                    </div>
+                    <div class="result-wrap">
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-globe"></i> Hasil No. 4  Hanya 3 kelas RPL yang tampil</div>
+                            <img src="../assets/ctrl-query-no4.png" alt="Query where jurusan RPL" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /step-list -->
+        </div>
+
+        <!-- SEC 9: KESIMPULAN -->
+        <div class="section-block" id="sec-9">
+            <h2><span class="sec-num">9</span> Kesimpulan</h2>
+            <div class="info-box">
+                <i class="fa-solid fa-check-circle"></i>
+                <p>
+                    Controller memisahkan logika bisnis dari route, menjadikan kode lebih rapi dan mudah dikelola.
+                    Facade DB memudahkan query database tanpa harus menulis SQL mentah.
+                    Kombinasi keduanya adalah fondasi penting sebelum belajar Eloquent ORM.
+                </p>
+            </div>
+            <table class="compare-table">
+                <thead><tr><th>Konsep</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                    <tr><td>Controller</td><td>Menghubungkan route dengan logika bisnis dan view</td></tr>
+                    <tr><td>Facade DB</td><td>Query builder untuk interaksi database tanpa SQL mentah</td></tr>
+                    <tr><td>@foreach</td><td>Direktif Blade untuk looping data di view</td></tr>
+                    <tr><td>orderBy()</td><td>Mengurutkan hasil query berdasarkan kolom</td></tr>
+                    <tr><td>where()</td><td>Memfilter data berdasarkan kondisi</td></tr>
+                    <tr><td>compact()</td><td>Mengirim variabel dari controller ke view</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div><!-- /article-body -->
+</article>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-card">
+        <h4>Daftar Isi</h4>
+        <nav class="toc-list">
+            <a href="#sec-1">Apa itu Controller?</a>
+            <a href="#sec-2">Membuat Controller</a>
+            <a href="#sec-3">Route + Controller</a>
+            <a href="#sec-4">Studi Kasus 1</a>
+            <a href="#sec-5">Facade DB</a>
+            <a href="#sec-6">Studi Kasus 2</a>
+            <a href="#sec-7">Query Facade DB</a>
+            <a href="#sec-8">Studi Kasus 3</a>
+            <a href="#sec-9">Kesimpulan</a>
+        </nav>
+    </div>
+    
+    <a href="laravel-migration.html" style="color:inherit;">
+        <div class="sidebar-card next-card">
+            <div class="next-card-inner">
+                <p class="next-label">Artikel Sebelumnya</p>
+                <p class="next-title">Laravel Database Migration</p>
+            </div>
+            <i class="fa-solid fa-arrow-left"></i>
+        </div>
+    </a>
+    <a href="create-data.html" style="color:inherit;">
+        <div class="sidebar-card next-card">
+            <div class="next-card-inner">
+                <p class="next-label">Artikel Selanjutnya</p>
+                <p class="next-title">Laravel: Create Data with Facade DB</p>
+            </div>
+            <i class="fa-solid fa-arrow-right"></i>
+        </div>
+    </a>
+</aside>
+
+</div><!-- /page-wrap -->
+
+<footer class="footer">
+    <p>© 2026 Bayu Dev. All rights reserved.</p>
+</footer>
+
+<script>
+function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 2000);
+    });
+}
+const sections = document.querySelectorAll('[id^="sec-"]');
+const tocLinks  = document.querySelectorAll('.toc-list a');
+const observer  = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.remove('active'));
+            const active = document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);
+            if (active) active.classList.add('active');
+        }
+    });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

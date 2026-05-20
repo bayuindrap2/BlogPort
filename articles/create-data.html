@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel: Create Data with Facade DB  Bayu Dev</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+        <link rel="stylesheet" href="css/create-data.css" />
+
+</head>
+<body>
+<div class="blur-a"></div>
+<div class="blur-b"></div>
+
+<nav class="navbar">
+    <a href="../index.html" class="logo">Bayu Dev.</a>
+    <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+<article class="fade-up">
+
+<a href="../blog.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Blog</a>
+
+<header class="article-header">
+    <div class="article-meta">
+        <span class="cat-badge">CRUD</span>
+        <span class="dot">·</span>
+        <span class="article-date">4 Oktober 2025</span>
+        <span class="dot">·</span>
+        <span class="read-time"><i class="fa-regular fa-clock" style="margin-right:4px"></i>15 menit baca</span>
+    </div>
+    <h1 class="article-title">Laravel: <span>Create Data</span> with Facade DB</h1>
+    <p class="article-desc">Belajar membuat form tambah data menggunakan Facade DB, implementasi success/error message feedback, validasi input, dan menampilkan old value saat validasi gagal.</p>
+</header>
+
+<div class="divider"></div>
+<div class="article-body">
+
+<!-- SEC 1 -->
+<div class="section-block" id="sec-1">
+    <h2><span class="sec-num">1</span> Overview  Alur Create Data</h2>
+    <p>Proses create data di Laravel melibatkan 5 komponen yang bekerja berurutan:</p>
+    <div class="flow-diagram">
+        <div class="flow-box"><h4>Route GET</h4><p>/siswa/create</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box ab"><h4>Controller</h4><p>create() → form</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><h4>View (Form)</h4><p>siswa/form.blade.php</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box ab"><h4>Route POST</h4><p>/siswa → store()</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><h4>DB::insert</h4><p>Simpan ke DB</p></div>
+    </div>
+    <table class="compare-table">
+        <thead><tr><th>Topik</th><th>Yang Dipelajari</th></tr></thead>
+        <tbody>
+            <tr><td>Create Data</td><td>Form HTML + Route POST + DB::insert()</td></tr>
+            <tr><td>Feedback</td><td>Session success/error + @session directive</td></tr>
+            <tr><td>Validasi</td><td>$request->validate() dengan rules dan pesan kustom</td></tr>
+            <tr><td>Old Value</td><td>old() helper agar input tidak hilang saat validasi gagal</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- SEC 2 -->
+<div class="section-block" id="sec-2">
+    <h2><span class="sec-num">2</span> Setup Route</h2>
+    <p>Tambahkan 2 route baru di <code>routes/web.php</code>  GET untuk tampil form, POST untuk proses simpan:</p>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  routes/web.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">use</span> App\Http\Controllers\<span class="fn">SiswaController</span>;
+
+<span class="cm">// Tampilkan list siswa</span>
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/siswa'</span>, [SiswaController::<span class="kw">class</span>, <span class="str">'index'</span>]);
+
+<span class="cm">// Tampilkan form tambah data (GET)</span>
+<span class="hl"><span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/siswa/create'</span>, [SiswaController::<span class="kw">class</span>, <span class="str">'create'</span>]);</span>
+
+<span class="cm">// Proses simpan data (POST)  sama seperti if($_SERVER['REQUEST_METHOD']=='POST')</span>
+<span class="hl"><span class="kw">Route</span>::<span class="fn">post</span>(<span class="str">'/siswa'</span>, [SiswaController::<span class="kw">class</span>, <span class="str">'store'</span>]);</span></pre>
+    </div>
+    <div class="info-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <p><code>url('nama-route')</code> di Blade otomatis menambahkan base URL project. Contoh: <code>url('/siswa/create')</code> menjadi <code>http://localhost/project/laravel/public/siswa/create</code></p>
+    </div>
+</div>
+
+<!-- SEC 3 -->
+<div class="section-block" id="sec-3">
+    <h2><span class="sec-num">3</span> Fungsi create() dan store() di Controller</h2>
+    <h3>Fungsi create()  Tampilkan Form</h3>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  SiswaController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">create</span>()
+{
+    <span class="cm">// Tampilkan view di folder views/siswa/form.blade.php</span>
+    <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'siswa.form'</span>);
+}</pre>
+    </div>
+
+    <h3>Fungsi store()  Proses Simpan Data</h3>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  SiswaController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">use</span> Illuminate\Support\Facades\<span class="fn">DB</span>;
+<span class="kw">use</span> Illuminate\Http\<span class="fn">Request</span>;
+
+<span class="kw">public function</span> <span class="fn">store</span>(Request $request)
+{
+    <span class="cm">// Tangkap semua input dari form</span>
+    $input = $request-><span class="fn">all</span>();
+
+    <span class="cm">// Hapus _token  tidak ada di tabel database</span>
+    <span class="fn">unset</span>($input[<span class="str">'_token'</span>]);
+
+    <span class="cm">// Insert ke database</span>
+    $status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)-><span class="fn">insert</span>($input);
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)
+            -><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil ditambahkan'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa/create'</span>)
+            -><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data gagal ditambahkan'</span>);
+    }
+}</pre>
+    </div>
+    <div class="info-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <p><strong>Kenapa unset $_token?</strong> Laravel otomatis menambahkan field <code>_token</code> pada setiap form POST sebagai proteksi CSRF. Field ini tidak ada di tabel database, jadi wajib dihapus dari <code>$input</code> sebelum di-insert.</p>
+    </div>
+</div>
+
+<!-- SEC 4 -->
+<div class="section-block" id="sec-4">
+    <h2><span class="sec-num">4</span> Form View  siswa/form.blade.php</h2>
+    <p>Buat file di <code>resources/views/siswa/form.blade.php</code>:</p>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">Blade  resources/views/siswa/form.blade.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Form Siswa&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;<span class="bl">{{ asset('css/form_siswa.css') }}</span>&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    <span class="bl">@if</span> (session('error'))
+        &lt;div class=&quot;alert alert-error&quot;&gt;<span class="bl">{{ session('error') }}</span>&lt;/div&gt;
+    <span class="bl">@endif</span>
+
+    <span class="bl">@if</span> ($errors-&gt;any())
+        &lt;div class=&quot;alert alert-danger&quot;&gt;
+            &lt;strong&gt;Perhatian!&lt;/strong&gt;
+            &lt;ul&gt;
+                <span class="bl">@foreach</span> ($errors-&gt;all() as $error)
+                    &lt;li&gt;<span class="bl">{{ $error }}</span>&lt;/li&gt;
+                <span class="bl">@endforeach</span>
+            &lt;/ul&gt;
+        &lt;/div&gt;
+    <span class="bl">@endif</span>
+
+    &lt;h1&gt;Form Siswa&lt;/h1&gt;
+
+    &lt;form action=&quot;<span class="bl">{{ url('siswa') }}</span>&quot; method=&quot;POST&quot;&gt;
+        <span class="hl"><span class="bl">@csrf</span>   &lt;!-- wajib ada di setiap form POST --&gt;</span>
+
+        &lt;label&gt;NIS:&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;nis&quot;&gt;&lt;br&gt;
+
+        &lt;label&gt;Nama Lengkap:&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;nama_lengkap&quot;&gt;&lt;br&gt;
+
+        &lt;label&gt;Jenis Kelamin:&lt;/label&gt;
+        &lt;input type=&quot;radio&quot; name=&quot;jk&quot; value=&quot;L&quot;&gt; Laki-laki
+        &lt;input type=&quot;radio&quot; name=&quot;jk&quot; value=&quot;P&quot;&gt; Perempuan&lt;br&gt;
+
+        &lt;label&gt;Golongan Darah:&lt;/label&gt;
+        &lt;select name=&quot;golongan_darah&quot;&gt;
+            &lt;option value=&quot;&quot;&gt;Pilih Golongan Darah&lt;/option&gt;
+            &lt;option value=&quot;A&quot;&gt;A&lt;/option&gt;
+            &lt;option value=&quot;B&quot;&gt;B&lt;/option&gt;
+            &lt;option value=&quot;AB&quot;&gt;AB&lt;/option&gt;
+            &lt;option value=&quot;O&quot;&gt;O&lt;/option&gt;
+        &lt;/select&gt;&lt;br&gt;&lt;br&gt;
+
+        &lt;input type=&quot;submit&quot; value=&quot;Simpan&quot;&gt;
+    &lt;/form&gt;
+
+    &lt;a href=&quot;<span class="bl">{{ url('/siswa') }}</span>&quot;&gt;← Kembali&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+    </div>
+    <div class="warn-box">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p><strong>@csrf wajib ada</strong> di setiap form yang menggunakan method selain GET. Tanpa ini Laravel akan menolak request dengan error 419 Page Expired. CSRF melindungi dari serangan Cross-Site Request Forgery.</p>
+    </div>
+</div>
+
+<!-- SEC 5 -->
+<div class="section-block" id="sec-5">
+    <h2><span class="sec-num">5</span> Success / Error Message Feedback</h2>
+    <p>Tambahkan tampilan pesan sukses/gagal di halaman list siswa setelah redirect:</p>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">Blade  resources/views/belajar.blade.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>Belajar Laravel&lt;br&gt;
+
+<span class="hl"><span class="bl">@session</span>('success')
+    &lt;div class=&quot;alert alert-success&quot;&gt;<span class="bl">{{ session('success') }}</span>&lt;/div&gt;
+<span class="bl">@endsession</span></span>
+
+<span class="hl"><span class="bl">@session</span>('error')
+    &lt;div class=&quot;alert alert-error&quot;&gt;<span class="bl">{{ session('error') }}</span>&lt;/div&gt;
+<span class="bl">@endsession</span></span>
+
+&lt;a href=&quot;<span class="bl">{{ url('/siswa/create') }}</span>&quot;&gt;Tambah Data&lt;/a&gt;
+&lt;table border=&quot;1&quot;&gt; ... &lt;/table&gt;</pre>
+    </div>
+    <div class="info-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <p><strong>@session</strong> tersedia mulai Laravel 10.x ke atas. Jika error, gunakan alternatif: <code>@if(session('success')) ... @endif</code></p>
+    </div>
+</div>
+
+<!-- SEC 6: STUDI KASUS 1 -->
+<div class="section-block" id="sec-6">
+    <h2><span class="sec-num">6</span> Studi Kasus 1  Form Tambah Data Kelas</h2>
+    <div class="study-box">
+        <h4><i class="fa-solid fa-flask"></i> Studi Kasus 1</h4>
+        <p>Lakukan hal yang sama untuk tabel <strong>t_kelas</strong>. Buat form tambah data kelas beserta success/error message feedback-nya.</p>
+    </div>
+    <div class="step-list">
+        <div class="step-item">
+            <span class="step-badge"><i class="fa-solid fa-route"></i> Route  web.php</span>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">PHP  routes/web.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/kelas'</span>,        [KelasController::<span class="kw">class</span>, <span class="str">'index'</span>]);
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/kelas/create'</span>, [KelasController::<span class="kw">class</span>, <span class="str">'create'</span>]);
+<span class="kw">Route</span>::<span class="fn">post</span>(<span class="str">'/kelas'</span>,       [KelasController::<span class="kw">class</span>, <span class="str">'store'</span>]);</pre>
+            </div>
+        </div>
+        <div class="step-item">
+            <span class="step-badge"><i class="fa-solid fa-gears"></i> KelasController.php</span>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">PHP  KelasController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">create</span>()
+{
+    <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'kelas.form'</span>);
+}
+
+<span class="kw">public function</span> <span class="fn">store</span>(Request $request)
+{
+    $input = $request-><span class="fn">all</span>();
+    <span class="fn">unset</span>($input[<span class="str">'_token'</span>]);
+
+    $status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)-><span class="fn">insert</span>($input);
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data kelas berhasil ditambahkan'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas/create'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data kelas gagal ditambahkan'</span>);
+    }
+}</pre>
+            </div>
+        </div>
+        <div class="step-item">
+            <span class="step-badge"><i class="fa-solid fa-eye"></i> kelas/form.blade.php</span>
+            <div class="code-block">
+                <div class="code-header"><span class="code-lang">Blade  resources/views/kelas/form.blade.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Tambah Data Kelas&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;<span class="bl">{{ asset('css/form.css') }}</span>&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class=&quot;container&quot;&gt;
+
+        &lt;h1&gt;Tambah Data Kelas&lt;/h1&gt;
+
+        <span class="bl">@if</span> (session('error'))
+            &lt;div class=&quot;alert-error&quot;&gt;<span class="bl">{{ session('error') }}</span>&lt;/div&gt;
+        <span class="bl">@endif</span>
+
+        <span class="bl">@if</span> ($errors-&gt;any())
+            &lt;div class=&quot;alert-error&quot;&gt;
+                &lt;ul&gt;
+                    <span class="bl">@foreach</span> ($errors-&gt;all() as $error)
+                        &lt;li&gt;<span class="bl">{{ $error }}</span>&lt;/li&gt;
+                    <span class="bl">@endforeach</span>
+                &lt;/ul&gt;
+            &lt;/div&gt;
+        <span class="bl">@endif</span>
+
+        &lt;form action=&quot;<span class="bl">{{ url('kelas') }}</span>&quot; method=&quot;POST&quot;&gt;
+            <span class="bl">@csrf</span>
+            &lt;label&gt;Nama Kelas:&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;nama_kelas&quot;&gt;
+            &lt;label&gt;Jurusan:&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;jurusan&quot;&gt;
+            &lt;label&gt;Lokasi Ruangan:&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;lokasi_ruangan&quot;&gt;
+            &lt;label&gt;Nama Wali Kelas:&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;nama_wali_kelas&quot;&gt;
+            &lt;button type=&quot;submit&quot;&gt;Simpan&lt;/button&gt;
+        &lt;/form&gt;
+
+        &lt;a href=&quot;<span class="bl">{{ url('kelas') }}</span>&quot;&gt;← Kembali&lt;/a&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+            </div>
+        </div>
+    </div>
+    <p style="font-size:0.85rem;color:var(--green-dk);font-weight:600;margin-top:8px;">Tampilan form dan hasil setelah berhasil tambah data:</p>
+    <div class="result-wrap">
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-globe"></i> localhost/.../public/kelas/create  Form Tambah Data Kelas</div>
+            <img src="../assets/create-form-kelas.png" alt="Form tambah data kelas" loading="lazy">
+        </div>
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-circle-check" style="color:#2e7d32"></i> Setelah simpan  pesan sukses + data baru muncul di tabel</div>
+            <img src="../assets/create-success-kelas.png" alt="Success message kelas" loading="lazy">
+        </div>
+    </div>
+</div>
+
+<!-- SEC 7: VALIDATION -->
+<div class="section-block" id="sec-7">
+    <h2><span class="sec-num">7</span> Input Validation</h2>
+    <p>Laravel menyediakan fitur validasi bawaan melalui <code>$request->validate()</code>. Jika gagal, Laravel otomatis redirect balik ke form dengan pesan error di variabel <code>$errors</code>.</p>
+    <h3>Tambahkan Validasi di store() SiswaController</h3>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  SiswaController.php</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">store</span>(Request $request)
+{
+    <span class="cm">// Validasi dulu sebelum insert</span>
+    <span class="hl">$request-><span class="fn">validate</span>([
+        <span class="str">'nis'</span>            => <span class="str">'required|numeric|max:10'</span>,
+        <span class="str">'nama_lengkap'</span>   => <span class="str">'required'</span>,
+        <span class="str">'jk'</span>             => <span class="str">'required'</span>,
+        <span class="str">'golongan_darah'</span> => <span class="str">'required'</span>,
+    ]);</span>
+
+    $input = $request-><span class="fn">all</span>();
+    <span class="fn">unset</span>($input[<span class="str">'_token'</span>]);
+    $status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)-><span class="fn">insert</span>($input);
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data berhasil ditambahkan'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/siswa/create'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data gagal ditambahkan'</span>);
+    }
+}</pre>
+    </div>
+    <table class="compare-table">
+        <thead><tr><th>Rule</th><th>Fungsi</th><th>Contoh</th></tr></thead>
+        <tbody>
+            <tr><td>required</td><td>Field wajib diisi</td><td><code>'nama' => 'required'</code></td></tr>
+            <tr><td>numeric</td><td>Harus berupa angka</td><td><code>'nis' => 'numeric'</code></td></tr>
+            <tr><td>max:n</td><td>Maksimal n karakter</td><td><code>'nis' => 'max:10'</code></td></tr>
+            <tr><td>min:n</td><td>Minimal n karakter</td><td><code>'nama' => 'min:3'</code></td></tr>
+            <tr><td>email</td><td>Format email valid</td><td><code>'email' => 'email'</code></td></tr>
+            <tr><td>Gabung rule</td><td>Pisahkan dengan pipe (|)</td><td><code>'nis' => 'required|numeric|max:10'</code></td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- SEC 8: STUDI KASUS 2 -->
+<div class="section-block" id="sec-8">
+    <h2><span class="sec-num">8</span> Studi Kasus 2  Validasi t_kelas</h2>
+    <div class="study-box">
+        <h4><i class="fa-solid fa-flask"></i> Studi Kasus 2</h4>
+        <p>Implementasikan validasi untuk tabel t_kelas dengan beberapa rule berbeda termasuk <code>min</code>, <code>max</code>, dan pesan error kustom.</p>
+    </div>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">PHP  KelasController.php (store + validasi kustom)</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre><span class="kw">public function</span> <span class="fn">store</span>(Request $request)
+{
+    $request-><span class="fn">validate</span>([
+        <span class="str">'nama_kelas'</span>      => <span class="str">'required|min:3|max:50'</span>,
+        <span class="str">'jurusan'</span>         => <span class="str">'required'</span>,
+        <span class="str">'lokasi_ruangan'</span>  => <span class="str">'required'</span>,
+        <span class="str">'nama_wali_kelas'</span> => <span class="str">'required|min:3'</span>,
+    ], [
+        <span class="cm">// Pesan error kustom dalam Bahasa Indonesia</span>
+        <span class="str">'nama_kelas.required'</span>      => <span class="str">'Nama kelas wajib diisi.'</span>,
+        <span class="str">'nama_kelas.min'</span>           => <span class="str">'Nama kelas minimal 3 huruf.'</span>,
+        <span class="str">'jurusan.required'</span>         => <span class="str">'Jurusan wajib diisi.'</span>,
+        <span class="str">'lokasi_ruangan.required'</span>  => <span class="str">'Lokasi ruangan wajib diisi.'</span>,
+        <span class="str">'nama_wali_kelas.required'</span> => <span class="str">'Nama wali kelas wajib diisi.'</span>,
+        <span class="str">'nama_wali_kelas.min'</span>      => <span class="str">'Nama wali kelas minimal 3 huruf.'</span>,
+    ]);
+
+    $input = $request-><span class="fn">all</span>();
+    <span class="fn">unset</span>($input[<span class="str">'_token'</span>]);
+    $status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_kelas'</span>)-><span class="fn">insert</span>($input);
+
+    <span class="kw">if</span> ($status) {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas'</span>)-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Data kelas berhasil ditambahkan'</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/kelas/create'</span>)-><span class="fn">with</span>(<span class="str">'error'</span>, <span class="str">'Data kelas gagal ditambahkan'</span>);
+    }
+}</pre>
+    </div>
+    <p style="font-size:0.85rem;color:var(--green-dk);font-weight:600;">Tampilan validasi error di form t_kelas:</p>
+    <div class="result-wrap">
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-triangle-exclamation" style="color:#d4a017"></i> Semua field kosong  semua validasi required muncul</div>
+            <img src="../assets/create-validasi-kelas21.png" alt="Validasi error t_kelas kosong" loading="lazy">
+        </div>
+    </div>
+</div>
+
+<!-- SEC 9: OLD VALUE -->
+<div class="section-block" id="sec-9">
+    <h2><span class="sec-num">9</span> Displaying User's Old Value</h2>
+    <p>Saat validasi gagal, semua input form akan hilang. Ini sangat melelahkan jika formnya panjang. Laravel menyediakan helper <code>old('nama_field')</code> untuk mengembalikan nilai yang sudah diketik sebelumnya.</p>
+    <div class="info-box">
+        <i class="fa-solid fa-lightbulb"></i>
+        <p>
+            <strong>Input teks:</strong> <code>value="{{ old('nama_field') }}"</code><br>
+            <strong>Radio button:</strong> <code>{{ old('jk') == 'L' ? 'checked' : '' }}</code><br>
+            <strong>Select/option:</strong> <code>{{ old('golongan_darah') == 'A' ? 'selected' : '' }}</code>
+        </p>
+    </div>
+    <h3>Implementasi Old Value untuk jk dan golongan_darah (Studi Kasus 3)</h3>
+    <div class="code-block">
+        <div class="code-header"><span class="code-lang">Blade  siswa/form.blade.php (dengan old value)</span><button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Form Siswa&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;<span class="bl">{{ asset('css/form_siswa.css') }}</span>&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    <span class="bl">@if</span> (session('error'))
+        &lt;div class=&quot;alert alert-error&quot;&gt;<span class="bl">{{ session('error') }}</span>&lt;/div&gt;
+    <span class="bl">@endif</span>
+
+    <span class="bl">@if</span> ($errors-&gt;any())
+        &lt;div class=&quot;alert alert-danger&quot;&gt;
+            &lt;strong&gt;Perhatian!&lt;/strong&gt;
+            &lt;ul&gt;
+                <span class="bl">@foreach</span> ($errors-&gt;all() as $error)
+                    &lt;li&gt;<span class="bl">{{ $error }}</span>&lt;/li&gt;
+                <span class="bl">@endforeach</span>
+            &lt;/ul&gt;
+        &lt;/div&gt;
+    <span class="bl">@endif</span>
+
+    &lt;h1&gt;Form Siswa&lt;/h1&gt;
+
+    &lt;form action=&quot;<span class="bl">{{ url('siswa') }}</span>&quot; method=&quot;POST&quot;&gt;
+        <span class="bl">@csrf</span>
+
+        &lt;label&gt;NIS:&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;nis&quot; value=&quot;<span class="bl">{{ old('nis') }}</span>&quot;&gt;
+
+        &lt;label&gt;Nama Lengkap:&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;nama_lengkap&quot; value=&quot;<span class="bl">{{ old('nama_lengkap') }}</span>&quot;&gt;
+
+        &lt;label&gt;Jenis Kelamin:&lt;/label&gt;
+        &lt;label&gt;
+            <span class="cm">&lt;!-- old value untuk radio --&gt;</span>
+            <span class="hl">&lt;input type=&quot;radio&quot; name=&quot;jk&quot; value=&quot;L&quot; <span class="bl">{{ old('jk') == 'L' ? 'checked' : '' }}</span>&gt; Laki-laki</span>
+        &lt;/label&gt;
+        &lt;label&gt;
+            <span class="hl">&lt;input type=&quot;radio&quot; name=&quot;jk&quot; value=&quot;P&quot; <span class="bl">{{ old('jk') == 'P' ? 'checked' : '' }}</span>&gt; Perempuan</span>
+        &lt;/label&gt;
+
+        &lt;label&gt;Golongan Darah:&lt;/label&gt;
+        &lt;select name=&quot;golongan_darah&quot;&gt;
+            &lt;option value=&quot;&quot;&gt;Pilih Golongan Darah&lt;/option&gt;
+            <span class="cm">&lt;!-- old value untuk select --&gt;</span>
+            <span class="hl">&lt;option value=&quot;A&quot;  <span class="bl">{{ old('golongan_darah') == 'A'  ? 'selected' : '' }}</span>&gt;A&lt;/option&gt;
+            &lt;option value=&quot;B&quot;  <span class="bl">{{ old('golongan_darah') == 'B'  ? 'selected' : '' }}</span>&gt;B&lt;/option&gt;
+            &lt;option value=&quot;AB&quot; <span class="bl">{{ old('golongan_darah') == 'AB' ? 'selected' : '' }}</span>&gt;AB&lt;/option&gt;
+            &lt;option value=&quot;O&quot;  <span class="bl">{{ old('golongan_darah') == 'O'  ? 'selected' : '' }}</span>&gt;O&lt;/option&gt;</span>
+        &lt;/select&gt;
+
+        &lt;input type=&quot;submit&quot; value=&quot;Simpan&quot;&gt;
+    &lt;/form&gt;
+
+    &lt;a href=&quot;<span class="bl">{{ url('/siswa') }}</span>&quot;&gt;← Kembali&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+    </div>
+    <p style="font-size:0.85rem;color:var(--green-dk);font-weight:600;">Hasilnya  pilihan sebelumnya tetap terpilih saat validasi gagal:</p>
+    <div class="result-wrap">
+        <div class="result-card">
+            <div class="result-label"><i class="fa-solid fa-rotate-left"></i> Old value dipertahankan  Jenis Kelamin (Perempuan) &amp; Golongan Darah (B) tetap terpilih</div>
+            <img src="../assets/create-oldvalue-siswa.png" alt="Old value jk dan golongan_darah" loading="lazy">
+        </div>
+    </div>
+    <div class="info-box">
+        <i class="fa-solid fa-check-circle"></i>
+        <p>Dengan <code>old()</code>, pengguna tidak perlu mengisi ulang semua field dari awal ketika ada satu field yang tidak valid. Ini sangat penting untuk UX terutama pada form dengan banyak field.</p>
+    </div>
+</div>
+
+<!-- SEC 10: KESIMPULAN -->
+<div class="section-block" id="sec-10">
+    <h2><span class="sec-num">10</span> Kesimpulan</h2>
+    <div class="info-box">
+        <i class="fa-solid fa-check-circle"></i>
+        <p>Create data di Laravel melibatkan Route GET+POST, fungsi create() dan store() di Controller, form Blade dengan @csrf, DB::insert() untuk simpan ke database, session feedback, validasi input, dan old() helper untuk UX yang lebih baik.</p>
+    </div>
+    <table class="compare-table">
+        <thead><tr><th>Konsep</th><th>Keterangan</th></tr></thead>
+        <tbody>
+            <tr><td>@csrf</td><td>Wajib di setiap form POST/PUT/DELETE sebagai proteksi CSRF</td></tr>
+            <tr><td>$request->all()</td><td>Menangkap semua input form sebagai array asosiatif</td></tr>
+            <tr><td>unset($_token)</td><td>Hapus _token dari array sebelum insert ke database</td></tr>
+            <tr><td>DB::insert()</td><td>Menyimpan data ke tabel database</td></tr>
+            <tr><td>redirect()->with()</td><td>Redirect sambil membawa session message</td></tr>
+            <tr><td>@session / @if</td><td>Menampilkan pesan session di view</td></tr>
+            <tr><td>$request->validate()</td><td>Validasi input sebelum diproses, bisa dengan pesan kustom</td></tr>
+            <tr><td>old('field')</td><td>Mengembalikan nilai input sebelumnya saat validasi gagal</td></tr>
+        </tbody>
+    </table>
+</div>
+
+</div><!-- /article-body -->
+</article>
+
+<aside class="sidebar">
+    <div class="sidebar-card">
+        <h4>Daftar Isi</h4>
+        <nav class="toc-list">
+            <a href="#sec-1">Overview Alur</a>
+            <a href="#sec-2">Setup Route</a>
+            <a href="#sec-3">create() &amp; store()</a>
+            <a href="#sec-4">Form View</a>
+            <a href="#sec-5">Success/Error Feedback</a>
+            <a href="#sec-6">Studi Kasus 1</a>
+            <a href="#sec-7">Input Validation</a>
+            <a href="#sec-8">Studi Kasus 2</a>
+            <a href="#sec-9">Old Value</a>
+            <a href="#sec-10">Kesimpulan</a>
+        </nav>
+    </div>
+    
+    <a href="controller-facade-db.html" style="color:inherit">
+        <div class="sidebar-card next-card">
+            <div><p class="next-label">Artikel Sebelumnya</p><p class="next-title">Laravel Controller &amp; Facade DB</p></div>
+            <i class="fa-solid fa-arrow-left"></i>
+        </div>
+    </a>
+    <a href="edit-delete.html" style="color:inherit">
+        <div class="sidebar-card next-card">
+            <div><p class="next-label">Artikel Selanjutnya</p><p class="next-title">Laravel: Edit &amp; Delete Data</p></div>
+            <i class="fa-solid fa-arrow-right"></i>
+        </div>
+    </a>
+</aside>
+</div>
+
+<footer class="footer">
+    <p>© 2026 Bayu Dev. All rights reserved.</p>
+</footer>
+
+<script>
+function copyCode(btn){const pre=btn.closest('.code-block').querySelector('pre');navigator.clipboard.writeText(pre.innerText).then(()=>{btn.innerHTML='<i class="fa-solid fa-check"></i> Copied!';setTimeout(()=>{btn.innerHTML='<i class="fa-regular fa-copy"></i> Copy'},2000)})}
+const sections=document.querySelectorAll('[id^="sec-"]');const tocLinks=document.querySelectorAll('.toc-list a');
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){tocLinks.forEach(a=>a.classList.remove('active'));const active=document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);if(active)active.classList.add('active')}})},{rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(s=>observer.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel Database Migration  Bayu Dev</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+        <link rel="stylesheet" href="css/laravel-migration.css" />
+
+</head>
+<body>
+
+<div class="blur-a"></div>
+<div class="blur-b"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="../index.html" class="logo">Bayu Dev.</a>
+    <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+    </ul>
+</nav>
+
+<!-- PAGE WRAP -->
+<div class="page-wrap">
+
+    <article class="fade-up">
+
+        <a href="../blog.html" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Blog
+        </a>
+
+        <!-- HEADER -->
+        <header class="article-header">
+            <div class="article-meta">
+                <span class="cat-badge">Database</span>
+                <span class="dot">·</span>
+                <span class="article-date">18 September 2025</span>
+                <span class="dot">·</span>
+                <span class="read-time"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>12 menit baca</span>
+            </div>
+            <h1 class="article-title">Laravel <span>Database Migration</span></h1>
+            <p class="article-desc">
+                Belajar dasar Laravel Migration mulai dari membuat tabel, menambahkan kolom,
+                alter table, rollback migration, hingga studi kasus migration database Laravel.
+            </p>
+        </header>
+
+        <div class="divider"></div>
+
+        <!-- BODY -->
+        <div class="article-body">
+
+            <!-- SEC 1: APA ITU -->
+            <div class="section-block" id="sec-1">
+                <h2><span class="sec-num">1</span> Apa Itu Database Migration?</h2>
+                <p>
+                    Database Migration adalah fitur Laravel yang digunakan untuk menjaga histori
+                    perubahan database seperti <strong>CREATE</strong>, <strong>ALTER</strong>,
+                    maupun <strong>DROP</strong> table, mengaplikasikan migrasi baru ataupun mengembalikannya.
+                </p>
+                <div class="info-box">
+                    <i class="fa-solid fa-code-branch"></i>
+                    <p>
+                        Migration bekerja mirip seperti <strong>Git</strong>. Kita dapat menjalankan
+                        (execute) migration untuk membuat perubahan database, dan melakukan
+                        rollback (revert) untuk mengembalikan perubahan sebelumnya.
+                    </p>
+                </div>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <i class="fa-solid fa-table"></i>
+                        <h4>Create Table</h4>
+                        <p>Membuat tabel baru di database secara terstruktur.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-plus"></i>
+                        <h4>Add Column</h4>
+                        <p>Menambahkan kolom baru ke tabel yang sudah ada.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-pen"></i>
+                        <h4>Alter Table</h4>
+                        <p>Mengubah nama kolom atau tipe data kolom yang ada.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <h4>Rollback</h4>
+                        <p>Membatalkan migration terakhir dan kembali ke kondisi sebelumnya.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEC 2: PERSIAPAN -->
+            <div class="section-block" id="sec-2">
+                <h2><span class="sec-num">2</span> Persiapan</h2>
+                <p>Sebelum menggunakan migration, pastikan PHP sudah terinstall dan bisa dijalankan melalui CMD:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">CMD / Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>php -v</pre>
+                </div>
+                <div class="result-wrap">
+                    <div class="result-card">
+                        <div class="result-label"><i class="fa-solid fa-terminal"></i> Output CMD  php -v berhasil</div>
+                        <img src="../assets/cmdphp.png" alt="Output php -v di CMD" >
+                    </div>
+                </div>
+                <p>Setelah itu, buat database baru di phpMyAdmin dengan nama:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">Database Name</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>db_belajarlaravel</pre>
+                </div>
+                <div class="info-box">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <p>Jangan lupa edit file <strong>.env</strong> untuk menghubungkan project Laravel dengan database MySQL yang baru dibuat.</p>
+                </div>
+            </div>
+
+            <!-- SEC 3: CREATE MIGRATION -->
+            <div class="section-block" id="sec-3">
+                <h2><span class="sec-num">3</span> Create Table with Migration</h2>
+                <p>Untuk membuat migration baru gunakan perintah Artisan:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">CMD / Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>php artisan make:migration create_t_siswa</pre>
+                </div>
+                <p>Laravel akan membuat file baru dengan format <code style="font-family:'Fira Code',monospace; color:var(--green-dark); background:var(--green-pale); padding:2px 8px; border-radius:6px;">tanggal_create_t_siswa.php</code> di folder:</p>
+                <div class="folder-tree">
+<span class="dir">database/</span>
+└── <span class="dir">migrations/</span>
+    └── <span class="file">2024_05_14_174010_create_t_siswa.php</span>
+                </div>
+                <h3>Dua Function Utama Migration</h3>
+                <table class="compare-table">
+                    <thead><tr><th>Function</th><th>Kapan Dijalankan</th><th>Kegunaan</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>up()</td>
+                            <td>Saat <code style="font-family:'Fira Code',monospace;">php artisan migrate</code> dijalankan</td>
+                            <td>Membuat tabel, menambah kolom, atau mengubah struktur (execute/run)</td>
+                        </tr>
+                        <tr>
+                            <td>down()</td>
+                            <td>Saat <code style="font-family:'Fira Code',monospace;">php artisan migrate:rollback</code> dijalankan</td>
+                            <td>Kebalikan dari <code style="font-family:'Fira Code',monospace;">up()</code>  biasanya drop tabel atau hapus kolom (revert/undo)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- SEC 4: CONTOH t_siswa -->
+            <div class="section-block" id="sec-4">
+                <h2><span class="sec-num">4</span> Contoh Migration Tabel t_siswa</h2>
+                <p>Edit file migration yang baru dibuat, tambahkan field yang diperlukan di dalam fungsi <code style="font-family:'Fira Code',monospace; color:var(--green-dark);">up()</code>:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">PHP  create_t_siswa.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">use</span> Illuminate\Database\Migrations\Migration;
+<span class="kw">use</span> Illuminate\Database\Schema\Blueprint;
+<span class="kw">use</span> Illuminate\Support\Facades\Schema;
+
+<span class="kw">return new class extends</span> Migration
+{
+    <span class="kw">public function</span> <span class="fn">up</span>(): void
+    {
+        Schema::<span class="fn">create</span>(<span class="str">'t_siswa'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+            $table-><span class="fn">id</span>();
+            $table-><span class="fn">integer</span>(<span class="str">'nis'</span>);
+            $table-><span class="fn">string</span>(<span class="str">'nama_lengkap'</span>, 100);
+            $table-><span class="fn">string</span>(<span class="str">'jenis_kelamin'</span>, 1);
+
+        });
+    }
+
+    <span class="kw">public function</span> <span class="fn">down</span>(): void
+    {
+        Schema::<span class="fn">dropIfExists</span>(<span class="str">'t_siswa'</span>);
+    }
+};</pre>
+                </div>
+                <p>Jalankan migration dengan perintah:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">CMD / Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>php artisan migrate</pre>
+                </div>
+            </div>
+
+            <!-- SEC 5: STUDI KASUS 1 -->
+            <div class="section-block" id="sec-5">
+                <h2><span class="sec-num">5</span> Studi Kasus 1 Tabel t_percobaan</h2>
+                <div class="study-box">
+                    <h4><i class="fa-solid fa-flask"></i> Studi Kasus 1</h4>
+                    <p>Buatlah migrasi baru untuk membuat tabel <strong>t_percobaan</strong> dengan minimal 15 field yang berbeda.</p>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">PHP  create_t_percobaan.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">use</span> Illuminate\Database\Migrations\Migration;
+<span class="kw">use</span> Illuminate\Database\Schema\Blueprint;
+<span class="kw">use</span> Illuminate\Support\Facades\Schema;
+
+<span class="kw">return new class extends</span> Migration
+{
+    <span class="kw">public function</span> <span class="fn">up</span>(): void
+    {
+        Schema::<span class="fn">create</span>(<span class="str">'t_percobaan'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+            $table-><span class="fn">id</span>();
+            $table-><span class="fn">integer</span>(<span class="str">'nis'</span>);
+            $table-><span class="fn">string</span>(<span class="str">'nama_lengkap'</span>, 100);
+            $table-><span class="fn">string</span>(<span class="str">'jenis_kelamin'</span>, 1);
+            $table-><span class="fn">date</span>(<span class="str">'tanggal_lahir'</span>);
+            $table-><span class="fn">string</span>(<span class="str">'tempat_lahir'</span>, 100);
+            $table-><span class="fn">string</span>(<span class="str">'alamat'</span>, 150);
+            $table-><span class="fn">string</span>(<span class="str">'nama_ortu'</span>, 100);
+            $table-><span class="fn">string</span>(<span class="str">'no_hp'</span>, 15);
+            $table-><span class="fn">string</span>(<span class="str">'email'</span>, 100);
+            $table-><span class="fn">string</span>(<span class="str">'kelas'</span>, 10);
+            $table-><span class="fn">year</span>(<span class="str">'tahun_masuk'</span>);
+            $table-><span class="fn">integer</span>(<span class="str">'tinggi_badan'</span>);
+            $table-><span class="fn">integer</span>(<span class="str">'berat_badan'</span>);
+            $table-><span class="fn">string</span>(<span class="str">'hobi'</span>, 50);
+
+        });
+    }
+
+    <span class="kw">public function</span> <span class="fn">down</span>(): void
+    {
+        Schema::<span class="fn">dropIfExists</span>(<span class="str">'t_percobaan'</span>);
+    }
+};</pre>
+                </div>
+
+                <p style="font-size:0.85rem; color:var(--green-dark); font-weight:600;">Hasil tabel t_percobaan di phpMyAdmin:</p>
+                <div class="result-wrap">
+                    <div class="result-card">
+                        <div class="result-label"><i class="fa-solid fa-database"></i> db_belajarlaravel &rsaquo; t_percobaan 15 field berhasil dibuat</div>
+                        <img src="../assets/mig-t-percobaan.png" alt="Tabel t_percobaan di phpMyAdmin" loading="lazy">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEC 6: ADD COLUMN -->
+            <div class="section-block" id="sec-6">
+                <h2><span class="sec-num">6</span> Add Column with Migration</h2>
+                <p>Untuk menambahkan kolom baru ke tabel yang sudah ada, buat migration baru:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">CMD / Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>php artisan make:migration add_goldar_t_siswa</pre>
+                </div>
+                <p>Edit file migration baru tersebut gunakan <code style="font-family:'Fira Code',monospace; color:var(--green-dark);">Schema::table()</code> (bukan <code style="font-family:'Fira Code',monospace; color:var(--green-dark);">Schema::create()</code>):</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">PHP  add_goldar_t_siswa.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+<pre><span class="kw">public function</span> <span class="fn">up</span>(): void
+{
+    Schema::<span class="fn">table</span>(<span class="str">'t_siswa'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+        $table-><span class="fn">string</span>(<span class="str">'goldar'</span>, 2);
+
+    });
+}
+
+<span class="kw">public function</span> <span class="fn">down</span>(): void
+{
+    Schema::<span class="fn">table</span>(<span class="str">'t_siswa'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+        $table-><span class="fn">dropColumn</span>(<span class="str">'goldar'</span>);
+
+    });
+}</pre>
+                </div>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">CMD / Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>php artisan migrate</pre>
+                </div>
+            </div>
+
+            <!-- SEC 7: ROLLBACK -->
+            <div class="section-block" id="sec-7">
+                <h2><span class="sec-num">7</span> Rollback Migration</h2>
+                <p>
+                    Jika terjadi kesalahan pada file migrasi yang sudah dijalankan,
+                    lakukan rollback terlebih dahulu sebelum mengedit file tersebut:
+                </p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">CMD / Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>php artisan migrate:rollback</pre>
+                </div>
+                <div class="info-box">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <p>
+                        Rollback akan membatalkan <strong>migration terakhir</strong> sehingga database kembali ke kondisi sebelumnya.
+                        Rollback juga menghasilkan daftar histori migrasi yang sangat berguna untuk membandingkan perubahan.
+                    </p>
+                </div>
+                <p>Setelah rollback, kolom <strong>goldar</strong> akan terhapus dari tabel t_siswa:</p>
+                <div class="result-wrap">
+                    <div class="result-card">
+                        <div class="result-label"><i class="fa-solid fa-database"></i> Setelah rollback  kolom goldar terhapus</div>
+                        <img src="../assets/rollbackgoldar.png" alt="Hasil rollback di phpMyAdmin" loading="lazy">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEC 8: ALTER TABLE -->
+            <div class="section-block" id="sec-8">
+                <h2><span class="sec-num">8</span> Alter Table with Migration</h2>
+                <p>
+                    Selain rollback, kita bisa membuat migration baru untuk mengubah struktur tabel
+                    menggunakan fungsi ALTER TABLE yang disediakan Laravel:
+                </p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">CMD / Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre>php artisan make:migration change_jk_t_siswa</pre>
+                </div>
+                <h3>Contoh Rename Column</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-lang">PHP  change_jk_t_siswa.php</span>
+                        <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+<pre><span class="kw">public function</span> <span class="fn">up</span>(): void
+{
+    Schema::<span class="fn">table</span>(<span class="str">'t_siswa'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+        $table-><span class="fn">renameColumn</span>(
+            <span class="str">'jenis_kelamin'</span>,
+            <span class="str">'jk'</span>
+        );
+
+    });
+}</pre>
+                </div>
+                <table class="compare-table">
+                    <thead><tr><th>Method</th><th>Fungsi</th><th>Contoh</th></tr></thead>
+                    <tbody>
+                        <tr><td>renameColumn()</td><td>Mengubah nama kolom</td><td><code style="font-family:'Fira Code',monospace;">renameColumn('lama', 'baru')</code></td></tr>
+                        <tr><td>change()</td><td>Mengubah tipe data / panjang kolom</td><td><code style="font-family:'Fira Code',monospace;">string('kolom', 50)->change()</code></td></tr>
+                        <tr><td>dropColumn()</td><td>Menghapus kolom</td><td><code style="font-family:'Fira Code',monospace;">dropColumn('nama_kolom')</code></td></tr>
+                        <tr><td>after()</td><td>Menentukan posisi kolom baru</td><td><code style="font-family:'Fira Code',monospace;">string('kolom')->after('kolom_lain')</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- SEC 9: STUDI KASUS 2 -->
+            <div class="section-block" id="sec-9">
+                <h2><span class="sec-num">9</span> Studi Kasus 2 Tabel t_kelas</h2>
+                <div class="study-box">
+                    <h4><i class="fa-solid fa-flask"></i> Studi Kasus 2</h4>
+                    <p>Buat tabel t_kelas dan lakukan berbagai perubahan struktur secara bertahap menggunakan migration terpisah.</p>
+                </div>
+
+                <div class="step-list">
+
+                    <!-- NO 1 -->
+                    <div class="step-item">
+                        <span class="step-badge"><i class="fa-solid fa-table"></i> No. 1 Buat tabel t_kelas</span>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">PHP create_t_kelas.php</span>
+                                <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+<pre><span class="kw">public function</span> <span class="fn">up</span>(): void
+{
+    Schema::<span class="fn">create</span>(<span class="str">'t_kelas'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+        $table-><span class="fn">id</span>();
+        $table-><span class="fn">string</span>(<span class="str">'nama_kelas'</span>, 50);
+        $table-><span class="fn">string</span>(<span class="str">'jurusan'</span>, 100);
+
+    });
+}</pre>
+                        </div>
+                        <div class="result-wrap">
+                            <div class="result-card">
+                                <div class="result-label"><i class="fa-solid fa-database"></i> Hasil No. 1 t_kelas: id, nama_kelas, jurusan</div>
+                                <img src="../assets/mig-kelas-no1.png" alt="Tabel t_kelas dasar" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NO 2 -->
+                    <div class="step-item">
+                        <span class="step-badge"><i class="fa-solid fa-plus"></i> No. 2 Tambah kolom lokasi_ruangan</span>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">PHP add_lokasi_ruangan_t_kelas.php</span>
+                                <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+<pre><span class="kw">public function</span> <span class="fn">up</span>(): void
+{
+    Schema::<span class="fn">table</span>(<span class="str">'t_kelas'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+        $table-><span class="fn">string</span>(<span class="str">'lokasi_ruangan'</span>, 100)-><span class="fn">after</span>(<span class="str">'jurusan'</span>);
+
+    });
+}</pre>
+                        </div>
+                        <div class="result-wrap">
+                            <div class="result-card">
+                                <div class="result-label"><i class="fa-solid fa-database"></i> Hasil No. 2  kolom lokasi_ruangan varchar(100) ditambahkan</div>
+                                <img src="../assets/mig-kelas-no2.png" alt="t_kelas setelah add lokasi_ruangan" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NO 3 -->
+                    <div class="step-item">
+                        <span class="step-badge"><i class="fa-solid fa-pen"></i> No. 3  Ubah panjang kolom jurusan menjadi 50</span>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">PHP  change_jurusan_t_kelas.php</span>
+                                <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+<pre><span class="kw">public function</span> <span class="fn">up</span>(): void
+{
+    Schema::<span class="fn">table</span>(<span class="str">'t_kelas'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+        $table-><span class="fn">string</span>(<span class="str">'jurusan'</span>, 50)-><span class="fn">change</span>();
+
+    });
+}</pre>
+                        </div>
+                        <div class="result-wrap">
+                            <div class="result-card">
+                                <div class="result-label"><i class="fa-solid fa-database"></i> Hasil No. 3  jurusan berubah dari varchar(100) menjadi varchar(50)</div>
+                                <img src="../assets/mig-kelas-no3.png" alt="t_kelas setelah alter jurusan" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NO 4 -->
+                    <div class="step-item">
+                        <span class="step-badge"><i class="fa-solid fa-plus"></i> No. 4  Tambah kolom nama_walkel</span>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">PHP  add_nama_walkel_t_kelas.php</span>
+                                <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+<pre><span class="kw">public function</span> <span class="fn">up</span>(): void
+{
+    Schema::<span class="fn">table</span>(<span class="str">'t_kelas'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+        $table-><span class="fn">string</span>(<span class="str">'nama_walkel'</span>, 50)-><span class="fn">after</span>(<span class="str">'lokasi_ruangan'</span>);
+
+    });
+}</pre>
+                        </div>
+                        <div class="result-wrap">
+                            <div class="result-card">
+                                <div class="result-label"><i class="fa-solid fa-database"></i> Hasil No. 4  kolom nama_walkel varchar(50) ditambahkan</div>
+                                <img src="../assets/mig-kelas-no4.png" alt="t_kelas setelah add nama_walkel" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NO 5 -->
+                    <div class="step-item">
+                        <span class="step-badge"><i class="fa-solid fa-repeat"></i> No. 5  Rename nama_walkel → nama_wali_kelas</span>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">PHP  rename_walkel_t_kelas.php</span>
+                                <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+<pre><span class="kw">public function</span> <span class="fn">up</span>(): void
+{
+    Schema::<span class="fn">table</span>(<span class="str">'t_kelas'</span>, <span class="kw">function</span> (Blueprint $table) {
+
+        $table-><span class="fn">renameColumn</span>(
+            <span class="str">'nama_walkel'</span>,
+            <span class="str">'nama_wali_kelas'</span>
+        );
+
+    });
+}</pre>
+                        </div>
+                        <div class="result-wrap">
+                            <div class="result-card">
+                                <div class="result-label"><i class="fa-solid fa-database"></i> Hasil No. 5  struktur akhir tabel t_kelas</div>
+                                <img src="../assets/mig-kelas-no5.png" alt="Struktur akhir t_kelas" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /step-list -->
+            </div>
+
+            <!-- SEC 10: KESIMPULAN -->
+            <div class="section-block" id="sec-10">
+                <h2><span class="sec-num">10</span> Kesimpulan</h2>
+                <div class="info-box">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <p>
+                        Laravel Migration sangat membantu developer dalam mengelola struktur database
+                        secara rapi dan terstruktur. Dengan migration, setiap perubahan database dapat
+                        dicatat, dijalankan ulang, maupun dikembalikan dengan mudah menggunakan
+                        <strong>rollback</strong>.
+                    </p>
+                </div>
+                <table class="compare-table">
+                    <thead><tr><th>Perintah</th><th>Fungsi</th></tr></thead>
+                    <tbody>
+                        <tr><td>php artisan make:migration nama</td><td>Membuat file migration baru</td></tr>
+                        <tr><td>php artisan migrate</td><td>Menjalankan semua migration yang belum dijalankan</td></tr>
+                        <tr><td>php artisan migrate:rollback</td><td>Membatalkan migration terakhir</td></tr>
+                        <tr><td>php artisan migrate:reset</td><td>Membatalkan semua migration</td></tr>
+                        <tr><td>php artisan migrate:fresh</td><td>Drop semua tabel lalu migrate ulang dari awal</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div><!-- /article-body -->
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-card">
+            <h4>Daftar Isi</h4>
+            <nav class="toc-list">
+                <a href="#sec-1">Apa Itu Migration?</a>
+                <a href="#sec-2">Persiapan</a>
+                <a href="#sec-3">Create Migration</a>
+                <a href="#sec-4">Tabel t_siswa</a>
+                <a href="#sec-5">Studi Kasus 1</a>
+                <a href="#sec-6">Add Column</a>
+                <a href="#sec-7">Rollback</a>
+                <a href="#sec-8">Alter Table</a>
+                <a href="#sec-9">Studi Kasus 2</a>
+                <a href="#sec-10">Kesimpulan</a>
+            </nav>
+        </div>
+        
+        <a href="framework-laravel-part1.html" style="color:inherit;">
+            <div class="sidebar-card next-card">
+                <div class="next-card-inner">
+                    <p class="next-label">Artikel Sebelumnya</p>
+                    <p class="next-title">Framework Laravel</p>
+                </div>
+                <i class="fa-solid fa-arrow-left"></i>
+            </div>
+        </a>
+        <a href="controller-facade-db.html" style="color:inherit;">
+            <div class="sidebar-card next-card">
+                <div class="next-card-inner">
+                    <p class="next-label">Artikel Selanjutnya</p>
+                    <p class="next-title">Laravel Controller & Facade DB</p>
+                </div>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+    </aside>
+
+</div><!-- /page-wrap -->
+
+<!-- FOOTER -->
+<footer class="footer">
+    <p>© 2026 Bayu Dev. All rights reserved.</p>
+</footer>
+
+<script>
+function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 2000);
+    });
+}
+const sections = document.querySelectorAll('[id^="sec-"]');
+const tocLinks  = document.querySelectorAll('.toc-list a');
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.remove('active'));
+            const active = document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);
+            if (active) active.classList.add('active');
+        }
+    });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>

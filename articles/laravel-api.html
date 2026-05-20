@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel API  Bayu Dev</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/laravel-api.css" />
+</head>
+<body>
+
+<div class="blur-a"></div>
+<div class="blur-b"></div>
+
+<nav class="navbar">
+    <a href="../index.html" class="logo">Bayu Dev.</a>
+    <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+<article class="fade-up">
+
+    <a href="../blog.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Blog</a>
+
+    <header class="article-header">
+        <div class="article-meta">
+            <span class="cat-badge">API</span>
+            <span class="dot">·</span>
+            <span class="article-date">November 2025</span>
+            <span class="dot">·</span>
+            <span class="read-time"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>14 menit baca</span>
+        </div>
+        <h1 class="article-title">Laravel <span>RESTful API</span> &amp; Postman</h1>
+        <p class="article-desc">
+            Membangun RESTful API dengan Laravel menggunakan API Controller dan routes api.php,
+            lalu menguji setiap endpoint menggunakan Postman  GET, POST, PATCH, PUT, dan DELETE.
+        </p>
+    </header>
+
+    <div class="divider"></div>
+
+    <div class="article-body">
+
+        <!-- SEC 1: APA ITU REST API -->
+        <div class="section-block" id="sec-1">
+            <h2><span class="sec-num">1</span> Apa itu RESTful API?</h2>
+            <p>
+                <strong>REST (Representational State Transfer)</strong> adalah arsitektur komunikasi antara dua aplikasi
+                melalui HTTP. API ini digunakan ketika aplikasi mobile, web frontend, atau layanan lain ingin
+                mengakses data dari server Laravel tanpa perlu halaman HTML.
+            </p>
+            <div class="info-box">
+                <i class="fa-solid fa-plug"></i>
+                <p>
+                    Contohnya: Aplikasi mobile Flutter atau React ingin menampilkan daftar siswa dari database Laravel.
+                    Mereka tidak butuh tampilan Blade  cukup kirim request ke endpoint API dan terima data dalam format <strong>JSON</strong>.
+                </p>
+            </div>
+            <table class="compare-table">
+                <thead><tr><th>HTTP Method</th><th>Fungsi</th><th>Endpoint contoh</th><th>Status sukses</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="method-badge method-get">GET</span></td><td>Ambil data</td><td><code>/api/siswa</code></td><td>200 OK</td></tr>
+                    <tr><td><span class="method-badge method-post">POST</span></td><td>Tambah data baru</td><td><code>/api/siswa</code></td><td>201 Created</td></tr>
+                    <tr><td><span class="method-badge method-patch">PATCH</span></td><td>Update sebagian field</td><td><code>/api/siswa/{id}</code></td><td>200 OK</td></tr>
+                    <tr><td><span class="method-badge method-put">PUT</span></td><td>Update semua field</td><td><code>/api/siswa/{id}</code></td><td>200 OK</td></tr>
+                    <tr><td><span class="method-badge method-delete">DELETE</span></td><td>Hapus data</td><td><code>/api/siswa/{id}</code></td><td>200 OK</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SEC 2: POSTMAN -->
+        <div class="section-block" id="sec-2">
+            <h2><span class="sec-num">2</span> Mengenal &amp; Install Postman</h2>
+            <p>
+                <strong>Postman</strong> adalah tool untuk mengembangkan, menguji, dan mendokumentasikan API.
+                Dengan Postman kita bisa menguji endpoint API tanpa harus membuat tampilan frontend terlebih dahulu.
+            </p>
+            <div class="info-box">
+                <i class="fa-solid fa-download"></i>
+                <p>Download Postman di <strong>https://www.postman.com/downloads/</strong>  pilih Windows 64-bit,
+                install, lalu buat akun gratis. Setelah login akan muncul tampilan workspace.</p>
+            </div>
+        </div>
+
+        <!-- SEC 3: KENAPA API CONTROLLER BEDA -->
+        <div class="section-block" id="sec-3">
+            <h2><span class="sec-num">3</span> Kenapa Perlu API Controller Terpisah?</h2>
+            <p>Controller web (SiswaController) mengembalikan Blade view dan redirect. API Controller mengembalikan JSON. Keduanya harus dipisah:</p>
+            <div class="diff-grid">
+                <div class="diff-card">
+                    <h4><i class="fa-solid fa-display" style="color:var(--green-md);"></i> SiswaController (Web)</h4>
+                    <ul>
+                        <li>Untuk user yang akses via browser</li>
+                        <li>Response: HTML (Blade View)</li>
+                        <li>Navigasi: <code>redirect()</code> ke route</li>
+                        <li>Butuh <code>view()</code></li>
+                        <li>Route di <code>routes/web.php</code></li>
+                    </ul>
+                </div>
+                <div class="diff-card">
+                    <h4><i class="fa-solid fa-code" style="color:#1e6b9e;"></i> SiswaApiController (API)</h4>
+                    <ul>
+                        <li>Untuk aplikasi lain via API</li>
+                        <li>Response: JSON</li>
+                        <li>Tidak ada redirect, hanya <code>response()->json()</code></li>
+                        <li>Tidak butuh <code>view()</code></li>
+                        <li>Route di <code>routes/api.php</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEC 4: BUAT API CONTROLLER -->
+        <div class="section-block" id="sec-4">
+            <h2><span class="sec-num">4</span> Membuat API Controller</h2>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">CMD / Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <pre>php artisan make:controller Api/SiswaApiController</pre>
+            </div>
+            <p>File baru terbuat di <code>app/Http/Controllers/Api/SiswaApiController.php</code>. Isi lengkapnya:</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  Api/SiswaApiController.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">namespace</span> App\Http\Controllers\Api;
+
+<span class="kw">use</span> App\Http\Controllers\Controller;
+<span class="kw">use</span> Illuminate\Http\Request;
+<span class="kw">use</span> Illuminate\Support\Facades\DB;
+
+<span class="kw">class</span> <span class="fn">SiswaApiController</span> <span class="kw">extends</span> Controller
+{
+    <span class="cm">// GET  tampilkan semua data</span>
+    <span class="kw">public function</span> <span class="fn">index</span>(): JsonResponse|<span class="kw">mixed</span>
+    {
+        $data = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)-><span class="fn">get</span>();
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>(data: $data);
+    }
+
+    <span class="cm">// POST  tambah data baru</span>
+    <span class="kw">public function</span> <span class="fn">store</span>(Request $request): JsonResponse|<span class="kw">mixed</span>
+    {
+        $request-><span class="fn">validate</span>(rules: [
+            <span class="str">'nis'</span>           => <span class="str">'required|numeric'</span>,
+            <span class="str">'nama_lengkap'</span>  => <span class="str">'required|string'</span>,
+            <span class="str">'jk'</span>            => <span class="str">'required'</span>,
+            <span class="str">'golongan_darah'</span> => <span class="str">'required'</span>,
+        ]);
+
+        $status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)
+            -><span class="fn">insert</span>(values: $request
+            -><span class="fn">only</span>(keys: [<span class="str">'nis'</span>, <span class="str">'nama_lengkap'</span>, <span class="str">'jk'</span>, <span class="str">'golongan_darah'</span>]));
+
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>(data: [
+            <span class="str">'success'</span> => $status,
+            <span class="str">'message'</span> => $status ? <span class="str">'Data berhasil disimpan'</span> : <span class="str">'Gagal menyimpan data'</span>
+        ], status: $status ? 201 : 400);
+    }
+
+    <span class="cm">// PATCH  update sebagian field</span>
+    <span class="kw">public function</span> <span class="fn">patchupdate</span>(Request $request, $id): JsonResponse|<span class="kw">mixed</span>
+    {
+        $request-><span class="fn">validate</span>(rules: [
+            <span class="str">'nis'</span>           => <span class="str">'nullable|numeric'</span>,
+            <span class="str">'nama_lengkap'</span>  => <span class="str">'nullable|string'</span>,
+            <span class="str">'jk'</span>            => <span class="str">'nullable'</span>,
+            <span class="str">'golongan_darah'</span> => <span class="str">'nullable'</span>,
+        ]);
+
+        $data = <span class="fn">array_filter</span>(array: $request
+            -><span class="fn">only</span>(keys: [<span class="str">'nis'</span>, <span class="str">'nama_lengkap'</span>, <span class="str">'jk'</span>, <span class="str">'golongan_darah'</span>]));
+
+        <span class="kw">if</span> (<span class="fn">empty</span>($data)) {
+            <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>(data: [
+                <span class="str">'success'</span> => <span class="kw">false</span>,
+                <span class="str">'message'</span> => <span class="str">'Tidak ada data yang diberikan untuk diperbarui'</span>
+            ], status: 400);
+        }
+
+        $status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)
+            -><span class="fn">where</span>(column: <span class="str">'id'</span>, operator: $id)
+            -><span class="fn">update</span>(values: $data);
+
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>(data: [
+            <span class="str">'success'</span> => $status ? <span class="kw">true</span> : <span class="kw">false</span>,
+            <span class="str">'message'</span> => $status ? <span class="str">'Data sebagian berhasil diperbarui (PATCH)'</span> : <span class="str">'Gagal update data'</span>
+        ], status: $status ? 200 : 400);
+    }
+
+    <span class="cm">// PUT  update seluruh field</span>
+    <span class="kw">public function</span> <span class="fn">putupdate</span>(Request $request, $id): JsonResponse|<span class="kw">mixed</span>
+    {
+        $request-><span class="fn">validate</span>(rules: [
+            <span class="str">'nis'</span>           => <span class="str">'required|numeric'</span>,
+            <span class="str">'nama_lengkap'</span>  => <span class="str">'required|string'</span>,
+            <span class="str">'jk'</span>            => <span class="str">'required'</span>,
+            <span class="str">'golongan_darah'</span> => <span class="str">'required'</span>,
+        ]);
+
+        $status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)
+            -><span class="fn">where</span>(column: <span class="str">'id'</span>, operator: $id)
+            -><span class="fn">update</span>(values: $request-><span class="fn">only</span>(keys: [<span class="str">'nis'</span>, <span class="str">'nama_lengkap'</span>, <span class="str">'jk'</span>, <span class="str">'golongan_darah'</span>]));
+
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>(data: [
+            <span class="str">'success'</span> => $status ? <span class="kw">true</span> : <span class="kw">false</span>,
+            <span class="str">'message'</span> => $status ? <span class="str">'Seluruh data berhasil diperbarui (PUT)'</span> : <span class="str">'Gagal update data'</span>
+        ], status: $status ? 200 : 400);
+    }
+
+    <span class="cm">// DELETE  hapus data</span>
+    <span class="kw">public function</span> <span class="fn">destroy</span>($id): JsonResponse|<span class="kw">mixed</span>
+    {
+        $status = <span class="fn">DB</span>::<span class="fn">table</span>(<span class="str">'t_siswa'</span>)
+            -><span class="fn">where</span>(column: <span class="str">'id'</span>, operator: $id)-><span class="fn">delete</span>();
+
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>(data: [
+            <span class="str">'success'</span> => $status ? <span class="kw">true</span> : <span class="kw">false</span>,
+            <span class="str">'message'</span> => $status ? <span class="str">'Data berhasil dihapus'</span> : <span class="str">'Gagal hapus data'</span>
+        ], status: $status ? 200 : 400);
+    }
+}</pre>
+            </div>
+        </div>
+
+        <!-- SEC 5: SETUP ROUTE API -->
+        <div class="section-block" id="sec-5">
+            <h2><span class="sec-num">5</span> Setup Route API</h2>
+            <p>Buat atau edit file <code>routes/api.php</code>. Route API berbeda dengan <code>web.php</code>  semua URL akan otomatis diawali <code>/api/</code>:</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  routes/api.php</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="pn">&lt;?php</span>
+
+<span class="kw">use</span> App\Http\Controllers\Api\<span class="fn">SiswaApiController</span>;
+<span class="kw">use</span> Illuminate\Support\Facades\Route;
+
+<span class="cm">// GET   tampilkan semua siswa</span>
+<span class="kw">Route</span>::<span class="fn">get</span>(uri: <span class="str">'/siswa'</span>,      action: [SiswaApiController::<span class="kw">class</span>, <span class="str">'index'</span>]);
+
+<span class="cm">// POST  tambah siswa baru</span>
+<span class="kw">Route</span>::<span class="fn">post</span>(uri: <span class="str">'/siswa'</span>,     action: [SiswaApiController::<span class="kw">class</span>, <span class="str">'store'</span>]);
+
+<span class="cm">// PATCH  update sebagian field siswa</span>
+<span class="kw">Route</span>::<span class="fn">patch</span>(uri: <span class="str">'/siswa/{id}'</span>, action: [SiswaApiController::<span class="kw">class</span>, <span class="str">'patchupdate'</span>]);
+
+<span class="cm">// PUT  update semua field siswa</span>
+<span class="kw">Route</span>::<span class="fn">put</span>(uri: <span class="str">'/siswa/{id}'</span>,   action: [SiswaApiController::<span class="kw">class</span>, <span class="str">'putupdate'</span>]);
+
+<span class="cm">// DELETE  hapus siswa</span>
+<span class="kw">Route</span>::<span class="fn">delete</span>(uri: <span class="str">'/siswa/{id}'</span>, action: [SiswaApiController::<span class="kw">class</span>, <span class="str">'destroy'</span>]);</pre>
+            </div>
+
+            <div class="info-box">
+                <i class="fa-solid fa-terminal"></i>
+                <p>Cek route yang terdaftar dengan <code>php artisan route:list</code>. Jika route API belum muncul, jalankan <code>php artisan install:api</code> terlebih dahulu, lalu isi kembali <code>api.php</code>.</p>
+            </div>
+
+            <p>Semua endpoint API yang terdaftar:</p>
+            <div class="endpoint-list">
+                <div class="endpoint-row">
+                    <span class="method-badge method-get">GET</span>
+                    <div class="endpoint-info">
+                        <span class="ep-path">/api/siswa</span>
+                        <span class="ep-fn">→ SiswaApiController@index</span>
+                    </div>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method-badge method-post">POST</span>
+                    <div class="endpoint-info">
+                        <span class="ep-path">/api/siswa</span>
+                        <span class="ep-fn">→ SiswaApiController@store</span>
+                    </div>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method-badge method-patch">PATCH</span>
+                    <div class="endpoint-info">
+                        <span class="ep-path">/api/siswa/{id}</span>
+                        <span class="ep-fn">→ SiswaApiController@patchupdate</span>
+                    </div>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method-badge method-put">PUT</span>
+                    <div class="endpoint-info">
+                        <span class="ep-path">/api/siswa/{id}</span>
+                        <span class="ep-fn">→ SiswaApiController@putupdate</span>
+                    </div>
+                </div>
+                <div class="endpoint-row">
+                    <span class="method-badge method-delete">DELETE</span>
+                    <div class="endpoint-info">
+                        <span class="ep-path">/api/siswa/{id}</span>
+                        <span class="ep-fn">→ SiswaApiController@destroy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEC 6: TESTING DENGAN POSTMAN -->
+        <div class="section-block" id="sec-6">
+            <h2><span class="sec-num">6</span> Testing API dengan Postman</h2>
+            <p>Jalankan server Laravel terlebih dahulu, lalu buka Postman dan buat workspace baru:</p>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">CMD  jalankan server</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <pre>php artisan serve
+<span class="cm"># INFO  Server running on [http://127.0.0.1:8000]</span></pre>
+            </div>
+
+            <div class="step-list">
+
+                <!-- GET -->
+                <div class="step-item">
+                    <div class="step-header">
+                        <span class="step-num">1</span>
+                        <span class="method-badge method-get" style="font-size:0.8rem;padding:5px 14px;">GET</span>
+                        <div>
+                            <h3>Tampilkan semua data kelas</h3>
+                            <p><code>http://127.0.0.1:8000/api/kelas</code>  tidak perlu body, langsung Send</p>
+                        </div>
+                    </div>
+                    <div class="result-wrap">
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-check-circle" style="color:#29a870;"></i> 200 OK  response JSON seluruh data kelas</div>
+                            <img src="../assets/api-get-result.png" alt="GET request result" loading="lazy">
+                        </div>
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-database"></i> Data t_kelas di database phpMyAdmin</div>
+                            <img src="../assets/api-get-db.png" alt="t_kelas database" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POST -->
+                <div class="step-item">
+                    <div class="step-header">
+                        <span class="step-num">2</span>
+                        <span class="method-badge method-post" style="font-size:0.8rem;padding:5px 14px;">POST</span>
+                        <div>
+                            <h3>Tambah data kelas baru</h3>
+                            <p><code>http://127.0.0.1:8000/api/kelas</code>  isi Body → raw → JSON dengan data baru</p>
+                        </div>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">JSON Body  Postman</span>
+                            <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+<pre>{
+    <span class="fn">"nama_kelas"</span>:     <span class="str">"XI Rekayasa Perangkat Lunak 5"</span>,
+    <span class="fn">"jurusan"</span>:        <span class="str">"RPL"</span>,
+    <span class="fn">"lokasi_ruangan"</span>: <span class="str">"Ruang 505"</span>,
+    <span class="fn">"nama_wali_kelas"</span>:<span class="str">"Yudi"</span>
+}</pre>
+                    </div>
+                    <div class="result-wrap">
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-check-circle" style="color:#29a870;"></i> 201 Created  data kelas berhasil ditambahkan</div>
+                            <img src="../assets/api-post-result.png" alt="POST request result" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PATCH -->
+                <div class="step-item">
+                    <div class="step-header">
+                        <span class="step-num">3</span>
+                        <span class="method-badge method-patch" style="font-size:0.8rem;padding:5px 14px;">PATCH</span>
+                        <div>
+                            <h3>Update sebagian field (partial update)</h3>
+                            <p><code>http://127.0.0.1:8000/api/kelas/23</code>  kirim hanya field yang ingin diubah</p>
+                        </div>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">JSON Body  PATCH hanya sebagian</span>
+                            <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+<pre>{
+    <span class="fn">"nama_kelas"</span>:     <span class="str">"XI Rekayasa Perangkat Lunak 5"</span>,
+    <span class="fn">"jurusan"</span>:        <span class="str">"RPL"</span>,
+    <span class="fn">"lokasi_ruangan"</span>: <span class="str">"Ruang 505"</span>,
+    <span class="fn">"nama_wali_kelas"</span>:<span class="str">"dimas"</span>
+}</pre>
+                    </div>
+                    <div class="result-wrap">
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-check-circle" style="color:#29a870;"></i> 200 OK  Data sebagian berhasil diperbarui (PATCH)</div>
+                            <img src="../assets/api-patch-result.png" alt="PATCH request result" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PUT -->
+                <div class="step-item">
+                    <div class="step-header">
+                        <span class="step-num">4</span>
+                        <span class="method-badge method-put" style="font-size:0.8rem;padding:5px 14px;">PUT</span>
+                        <div>
+                            <h3>Update semua field (full update)</h3>
+                            <p><code>http://127.0.0.1:8000/api/kelas/23</code>  semua field wajib dikirim</p>
+                        </div>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">JSON Body  PUT semua field wajib ada</span>
+                            <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+<pre>{
+    <span class="fn">"nama_kelas"</span>:     <span class="str">"XI Rekayasa Perangkat Lunak 7"</span>,
+    <span class="fn">"jurusan"</span>:        <span class="str">"RPL"</span>,
+    <span class="fn">"lokasi_ruangan"</span>: <span class="str">"Ruang 505"</span>,
+    <span class="fn">"nama_wali_kelas"</span>:<span class="str">"dimas mabar"</span>
+}</pre>
+                    </div>
+                    <div class="result-wrap">
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-check-circle" style="color:#29a870;"></i> 200 OK  Seluruh data berhasil diperbarui (PUT)</div>
+                            <img src="../assets/api-put-result.png" alt="PUT request result" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DELETE -->
+                <div class="step-item">
+                    <div class="step-header">
+                        <span class="step-num">5</span>
+                        <span class="method-badge method-delete" style="font-size:0.8rem;padding:5px 14px;">DELETE</span>
+                        <div>
+                            <h3>Hapus data</h3>
+                            <p><code>http://127.0.0.1:8000/api/kelas/23</code>  tidak perlu body, cukup URL dengan ID</p>
+                        </div>
+                    </div>
+                    <div class="result-wrap">
+                        <div class="result-card">
+                            <div class="result-label"><i class="fa-solid fa-check-circle" style="color:#29a870;"></i> 200 OK  Data berhasil dihapus</div>
+                            <img src="../assets/api-delete-result.png" alt="DELETE request result" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /step-list -->
+        </div>
+
+        <!-- SEC 7: LATIHAN  KELAS API -->
+        <div class="section-block" id="sec-7">
+            <h2><span class="sec-num">7</span> Latihan  KelasApiController</h2>
+            <div class="study-box">
+                <h4><i class="fa-solid fa-flask"></i> Latihan</h4>
+                <p>Buat <code>KelasApiController</code> dan tambahkan route API-nya di <code>api.php</code>, lalu uji semua endpoint dengan Postman.</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">CMD</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <pre>php artisan make:controller Api/KelasApiController</pre>
+            </div>
+
+            <h3>Route API untuk t_kelas</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-lang">PHP  routes/api.php (tambahkan)</span>
+                    <button class="code-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+<pre><span class="kw">use</span> App\Http\Controllers\Api\<span class="fn">KelasApiController</span>;
+
+<span class="kw">Route</span>::<span class="fn">get</span>(<span class="str">'/kelas'</span>,         [KelasApiController::<span class="kw">class</span>, <span class="str">'index'</span>]);
+<span class="kw">Route</span>::<span class="fn">post</span>(<span class="str">'/kelas'</span>,        [KelasApiController::<span class="kw">class</span>, <span class="str">'store'</span>]);
+<span class="kw">Route</span>::<span class="fn">patch</span>(<span class="str">'/kelas/{id}'</span>,  [KelasApiController::<span class="kw">class</span>, <span class="str">'patchUpdate'</span>]);
+<span class="kw">Route</span>::<span class="fn">put</span>(<span class="str">'/kelas/{id}'</span>,    [KelasApiController::<span class="kw">class</span>, <span class="str">'putUpdate'</span>]);
+<span class="kw">Route</span>::<span class="fn">delete</span>(<span class="str">'/kelas/{id}'</span>, [KelasApiController::<span class="kw">class</span>, <span class="str">'destroy'</span>]);</pre>
+            </div>
+
+            <table class="compare-table">
+                <thead><tr><th>Method</th><th>Endpoint</th><th>Penjelasan</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="method-badge method-get">GET</span></td><td><code>/api/kelas</code></td><td>Ambil semua data kelas dalam JSON</td><td>200 OK</td></tr>
+                    <tr><td><span class="method-badge method-post">POST</span></td><td><code>/api/kelas</code></td><td>Tambah data kelas baru, validasi wajib diisi</td><td>201 Created</td></tr>
+                    <tr><td><span class="method-badge method-patch">PATCH</span></td><td><code>/api/kelas/{id}</code></td><td>Update sebagian field, field boleh kosong (nullable)</td><td>200 OK</td></tr>
+                    <tr><td><span class="method-badge method-put">PUT</span></td><td><code>/api/kelas/{id}</code></td><td>Update semua field, semua field wajib ada (required)</td><td>200 OK</td></tr>
+                    <tr><td><span class="method-badge method-delete">DELETE</span></td><td><code>/api/kelas/{id}</code></td><td>Hapus data kelas berdasarkan ID</td><td>200 OK</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SEC 8: HTTP STATUS CODES -->
+        <div class="section-block" id="sec-8">
+            <h2><span class="sec-num">8</span> HTTP Response Status Codes</h2>
+            <table class="compare-table">
+                <thead><tr><th>Status Code</th><th>Nama</th><th>Digunakan saat</th></tr></thead>
+                <tbody>
+                    <tr><td>200</td><td>OK</td><td>Request berhasil  GET, PATCH, PUT, DELETE berhasil</td></tr>
+                    <tr><td>201</td><td>Created</td><td>Data berhasil dibuat  POST insert berhasil</td></tr>
+                    <tr><td>400</td><td>Bad Request</td><td>Validasi gagal, data update kosong, insert/update gagal</td></tr>
+                    <tr><td>401</td><td>Unauthorized</td><td>Tidak punya akses atau belum login (auth required)</td></tr>
+                    <tr><td>403</td><td>Forbidden</td><td>Dilarang mengakses resource tersebut</td></tr>
+                    <tr><td>404</td><td>Not Found</td><td>Data dengan ID tertentu tidak ditemukan</td></tr>
+                    <tr><td>500</td><td>Internal Server Error</td><td>Error pada server, bukan kesalahan client</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SEC 9: KESIMPULAN -->
+        <div class="section-block" id="sec-9">
+            <h2><span class="sec-num">9</span> Kesimpulan</h2>
+            <div class="info-box">
+                <i class="fa-solid fa-check-circle"></i>
+                <p>
+                    RESTful API memungkinkan Laravel berkomunikasi dengan aplikasi lain (mobile, frontend, layanan pihak ketiga)
+                    melalui format JSON. Perbedaan utama dari web controller: API controller mengembalikan
+                    <code>response()->json()</code> bukan <code>view()</code>, dan routenya ada di <code>api.php</code>.
+                    Postman sangat membantu pengujian API tanpa perlu membuat UI terlebih dahulu.
+                </p>
+            </div>
+        </div>
+
+    </div><!-- /article-body -->
+</article>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-card">
+        <h4>Daftar Isi</h4>
+        <nav class="toc-list">
+            <a href="#sec-1">RESTful API</a>
+            <a href="#sec-2">Install Postman</a>
+            <a href="#sec-3">API Controller</a>
+            <a href="#sec-4">Buat Controller</a>
+            <a href="#sec-5">Route api.php</a>
+            <a href="#sec-6">Testing Postman</a>
+            <a href="#sec-7">Latihan Kelas</a>
+            <a href="#sec-8">HTTP Status Codes</a>
+            <a href="#sec-9">Kesimpulan</a>
+        </nav>
+    </div>
+    
+    <a href="eloquent-orm.html" style="color:inherit;">
+        <div class="sidebar-card next-card">
+            <div class="next-card-inner">
+                <p class="next-label">Artikel Sebelumnya</p>
+                <p class="next-title">Laravel Eloquent &amp; ORM</p>
+            </div>
+            <i class="fa-solid fa-arrow-left"></i>
+        </div>
+    </a>
+    <a href="php-native-crud.html" style="color:inherit">
+        <div class="sidebar-card next-card">
+            <div><p class="next-label">Artikel Selanjutnya</p><p class="next-title">Login, Searching, Upload, Bootstrap, Relasi pada CRUD PHP Native</p></div>
+            <i class="fa-solid fa-arrow-right"></i>
+        </div>
+    </a>
+</aside>
+
+</div>
+
+<footer class="footer">
+    <p>© 2026 Bayu Dev. All rights reserved.</p>
+</footer>
+
+<script>
+function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 2000);
+    });
+}
+const sections = document.querySelectorAll('[id^="sec-"]');
+const tocLinks  = document.querySelectorAll('.toc-list a');
+const observer  = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.remove('active'));
+            const active = document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);
+            if (active) active.classList.add('active');
+        }
+    });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
